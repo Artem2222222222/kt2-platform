@@ -950,3 +950,22 @@ a:hover {
     max-width: none;
   }
 }
+
+/* --- Журнал аудита (расширение Р9) -------------------------------------- */
+
+.text-muted {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+/* Разница по полям в одной ячейке: список «поле: было → стало». */
+.changes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9em;
+}
+
+.changes li + li {
+  margin-top: 0.15rem;
+}

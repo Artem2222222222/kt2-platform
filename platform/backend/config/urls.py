@@ -31,6 +31,8 @@ urlpatterns = [
     # Домен склада — основной; сотрудники и отделы остались от каркаса
     # и доступны только администратору (StrictDjangoModelPermissions).
     path("api/", include("warehouse.urls")),
+    # Журнал аудита: только чтение и только администратору (Р9).
+    path("api/", include("audit.urls")),
     path("api/", include("employees.urls")),
 ]
 

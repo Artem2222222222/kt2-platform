@@ -57,6 +57,8 @@ INSTALLED_APPS = [
     "employees",
     "accounts",
     "warehouse",
+    # Аудит действий (Р9): журнал «кто, что и когда изменил».
+    "audit",
 ]
 
 # На пользователя ссылаемся только через эту настройку или get_user_model().
@@ -74,6 +76,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # После аутентификации: аудит берёт автора изменения из request.user.
+    "audit.middleware.AuditActorMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -256,6 +260,7 @@ LOGGING = {
         "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
         # propagate=False: иначе то же сообщение напечатает и root.
         "employees": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
+        "audit": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
         # Проведение документов и инвентаризация пишут сюда: по логу видно,
         # кто и когда изменил остатки.
         "warehouse": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},

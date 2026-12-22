@@ -20,6 +20,9 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from audit.models import AuditAction
+from audit.services import log_process
+
 from .enums import (
     DocumentStatus,
     DocumentType,
@@ -312,6 +315,9 @@ def post_document(document: Document, *, user, comment: str = "") -> Document:
         changed_by=user,
         comment=comment or "Документ проведён",
     )
+    # Журнал аудита: смена статуса не пишется сигналом (поле в process_fields),
+    # поэтому запись о переходе делает сервис — вместе с автором и комментарием.
+    log_process(action=AuditAction.POSTED, instance=document, comment=comment, actor=user)
     logger.info("Проведён документ %s, пользователь: %s", document.number, user)
     return document
 
@@ -456,6 +462,7 @@ def cancel_document(document: Document, *, user, comment: str = "") -> Document:
         changed_by=user,
         comment=comment or "Документ отменён",
     )
+    log_process(action=AuditAction.CANCELLED, instance=document, comment=comment, actor=user)
     logger.info("Отменён документ %s, пользователь: %s", document.number, user)
     return document
 
@@ -568,6 +575,7 @@ def start_inventory(inventory: Inventory, *, user) -> Inventory:
     inventory.status = InventoryStatus.IN_PROGRESS
     inventory.started_at = timezone.now()
     inventory.save(update_fields=["status", "started_at"])
+    log_process(action=AuditAction.STARTED, instance=inventory, actor=user)
     logger.info("Начата инвентаризация %s, пользователь: %s", inventory.number, user)
     return inventory
 
@@ -667,6 +675,7 @@ def complete_inventory(
         len(discrepancies),
         user,
     )
+    log_process(action=AuditAction.COMPLETED, instance=inventory, comment=comment, actor=user)
     return inventory
 
 
@@ -723,6 +732,7 @@ def cancel_inventory(inventory: Inventory, *, user, comment: str = "") -> Invent
     if comment:
         inventory.comment = (inventory.comment + "\n" + comment).strip()
     inventory.save(update_fields=["status", "comment"])
+    log_process(action=AuditAction.CANCELLED, instance=inventory, comment=comment, actor=user)
     logger.info("Отменена инвентаризация %s, пользователь: %s", inventory.number, user)
     return inventory
 
