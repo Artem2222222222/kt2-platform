@@ -94,13 +94,7 @@ export function StockListPage() {
       </p>
 
       <FilterBar
-        onReset={() => {
-          list.setFilter('zone', undefined);
-          list.setFilter('in_stock', undefined);
-          list.setFilter('quantity_min', undefined);
-          list.setFilter('quantity_max', undefined);
-          list.setSearchInput('');
-        }}
+        onReset={list.resetFilters}
       >
         <SearchField
           id="stock-search"

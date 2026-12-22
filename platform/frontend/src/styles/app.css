@@ -148,10 +148,6 @@ a:hover {
   font-size: 0.85rem;
 }
 
-.shell__menu-toggle {
-  display: none;
-}
-
 .shell__body {
   flex: 1;
   display: grid;
@@ -866,16 +862,18 @@ a:hover {
     grid-template-columns: 1fr;
   }
 
-  .shell__menu-toggle {
-    display: inline-flex;
-  }
-
+  /*
+   * Меню не прячем: на узком экране оно занимает одну строку и переносится,
+   * поэтому все разделы роли остаются доступны без лишнего нажатия.
+   */
   .shell__nav {
-    display: none;
+    overflow-x: auto;
   }
 
-  .shell__nav--open {
-    display: block;
+  .nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
   }
 
   .shell__user {

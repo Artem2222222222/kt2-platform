@@ -186,11 +186,7 @@ export function ProductListPage() {
       </p>
 
       <FilterBar
-        onReset={() => {
-          list.setFilter('unit', undefined);
-          list.setFilter('is_active', undefined);
-          list.setSearchInput('');
-        }}
+        onReset={list.resetFilters}
       >
         <SearchField
           id="products-search"

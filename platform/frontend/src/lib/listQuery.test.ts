@@ -70,6 +70,32 @@ describe('applyListQueryPatch', () => {
     expect(next.get('status')).toBe('posted');
     expect(next.get('next')).toBe('/documents');
   });
+
+  it('одной правкой очищает поиск, фильтры, сортировку и страницу', () => {
+    // Так работает кнопка «Сбросить фильтры»: состояние возвращается к исходному
+    // за одно обновление адреса, а не за четыре подряд.
+    const params = new URLSearchParams('page=3&search=бумага&ordering=sku&status=draft&doc_type=income');
+
+    const next = applyListQueryPatch(
+      params,
+      {
+        search: '',
+        ordering: '-created_at',
+        page: 1,
+        filters: { status: undefined, doc_type: undefined },
+      },
+      options,
+    );
+
+    expect(next.toString()).toBe('');
+    expect(readListQuery(next, options)).toEqual({
+      page: 1,
+      pageSize: 20,
+      search: '',
+      ordering: '-created_at',
+      filters: {},
+    });
+  });
 });
 
 describe('toApiQuery', () => {
