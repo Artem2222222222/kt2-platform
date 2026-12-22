@@ -10,6 +10,15 @@ import { defineConfig } from 'vitest/config';
  */
 const apiProxyTarget = process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8001';
 
+/**
+ * Опрос файлов вместо нативных событий файловой системы.
+ *
+ * Исходники в контейнер приходят через монтирование каталога Windows, а события
+ * изменения файлов через такую границу не доходят: без опроса Vite отдаёт старый
+ * код даже после правки. Включается переменной окружения в docker-compose.
+ */
+const usePolling = process.env.VITE_USE_POLLING === '1';
+
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -17,6 +26,7 @@ export default defineConfig({
     // Внутри контейнера Vite слушает 5173, наружу проброшен 5174.
     port: 5173,
     strictPort: true,
+    watch: { usePolling },
     proxy: {
       // changeOrigin намеренно выключен: Django проверяет заголовок Host по
       // ALLOWED_HOSTS, и с changeOrigin=true он получал бы `web:8000` и отвечал

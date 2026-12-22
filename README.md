@@ -333,7 +333,7 @@ docker compose exec web python manage.py setup_groups
 docker compose exec web python manage.py seed_demo
 ```
 
-Проверка: <http://localhost:8001/healthz/> → `{"status": "ok", "version": "0.1.2"}`
+Проверка: <http://localhost:8001/healthz/> → `{"status": "ok", "version": "0.2.0"}`
 (версия берётся из `platform/backend/config/__init__.py` и совпадает с последним
 тегом), Swagger UI — <http://localhost:8001/api/docs/>, почтовая ловушка —
 <http://localhost:8027>.
@@ -368,8 +368,11 @@ python -m coverage run --source=. manage.py test --settings=config.settings.test
 python -m coverage report
 ```
 
-Текущий результат: **171 тест**, покрытие **98 %** (миграции, тесты и настройки
-в процент не входят). Обязательные по методичке проверки покрыты:
+Текущий результат: **171 тест**, покрытие **97 %** (миграции, тесты и настройки
+в процент не входят). Фронтенд проверяется отдельно: 93 теста Vitest и 7 сценариев
+Playwright (см. раздел «Фронтенд»).
+
+Обязательные по методичке проверки покрыты:
 
 * права каждой роли — `warehouse/tests/test_api_permissions.py`;
 * все переходы автомата, допустимые и недопустимые —

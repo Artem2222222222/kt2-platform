@@ -159,10 +159,7 @@ export function InventoryListPage() {
       </p>
 
       <FilterBar
-        onReset={() => {
-          list.setFilter('status', undefined);
-          list.setSearchInput('');
-        }}
+        onReset={list.resetFilters}
       >
         <SearchField
           id="inventories-search"
