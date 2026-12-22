@@ -43,3 +43,8 @@ pgdata/
 .coverage
 coverage.xml
 htmlcov/
+platform/frontend/test-results/
+platform/frontend/playwright-report/
+platform/frontend/coverage/
+platform/frontend/dist/
+platform/frontend/node_modules/
