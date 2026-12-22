@@ -1,0 +1,87 @@
+# Окружение разработки платформы «Склад (WMS)».
+#
+#   docker compose up -d --build
+#
+# Поднимает базу, Django и почтовую ловушку. Фронтенд (Vite) подключается
+# профилем: docker compose --profile frontend up, когда каталог frontend/ уже есть.
+#
+# Порты на хосте выбраны так, чтобы не конфликтовать с проектом lb8,
+# который работает параллельно (там заняты 8000, 5432 и 8025), и с Vite
+# проекта lb9 (там занят 5173):
+#   Django — 8001, Postgres — 5433, Mailpit — 8027, Vite — 5174.
+name: wms
+
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    restart: unless-stopped
+    build:
+      context: ./backend
+      # Собираем этап dev многоэтапного Dockerfile: dev-зависимости есть,
+      # продакшен-сборка остаётся отдельным этапом.
+      target: dev
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      # Код монтируется с хоста: правки видны в контейнере без пересборки.
+      - ./backend:/app
+    ports:
+      - "8001:8000"
+    env_file:
+      - .env
+    environment:
+      # Внутри compose база доступна по имени сервиса, поэтому localhost здесь не работает.
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # Письма уходят в Mailpit по имени сервиса, как и запросы к базе.
+      EMAIL_HOST: mailpit
+      EMAIL_PORT: 1025
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      # Веб-интерфейс почтовой ловушки: SMTP-порт 1025 наружу не публикуем.
+      - "8027:8025"
+
+  # Vite с горячей перезагрузкой. Профиль: без каталога frontend/ обычный
+  # `docker compose up` не должен падать, поэтому сервис не стартует по умолчанию.
+  frontend:
+    profiles: ["frontend"]
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    volumes:
+      - ./frontend:/app
+      # node_modules живёт в томе: не перезаписывается монтированием с хоста
+      # и не мешает сборке под Windows.
+      - frontend_node_modules:/app/node_modules
+    ports:
+      # На хосте 5174: 5173 занят Vite проекта lb9. Внутри контейнера Vite
+      # по-прежнему слушает 5173.
+      - "5174:5173"
+    environment:
+      # Vite проксирует /api в Django по имени сервиса docker-сети.
+      VITE_API_PROXY_TARGET: http://web:8000
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  frontend_node_modules:

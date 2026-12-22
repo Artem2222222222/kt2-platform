@@ -56,3 +56,31 @@ class EmployeeApiLoggingTests(TestCase):
             any("Удалён сотрудник" in message for message in captured.output),
             f"в логе нет записи об удалении: {captured.output}",
         )
+
+
+class EmployeeApiPermissionTests(TestCase):
+    """Справочник сотрудников закрыт правами: чтение требует view_employee.
+
+    В платформе «Склад» это единственный раздел, который остался от каркаса,
+    и он доступен только администратору: остальные роли работают через API склада.
+    """
+
+    def setUp(self):
+        self.department = Department.objects.create(name="Склад")
+        self.user = get_user_model().objects.create_user("worker", password="Test-2026!")
+
+    def test_user_without_permission_gets_403(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("employee-list"))
+        self.assertEqual(response.status_code, 403)
+
+    def test_anonymous_gets_401(self):
+        response = self.client.get(reverse("employee-list"))
+        self.assertEqual(response.status_code, 401)
+
+    def test_superuser_sees_the_list(self):
+        self.client.force_login(
+            get_user_model().objects.create_superuser("root2", "root2@example.com", "pass12345")
+        )
+        response = self.client.get(reverse("employee-list"))
+        self.assertEqual(response.status_code, 200)
