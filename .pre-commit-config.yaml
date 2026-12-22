@@ -1,0 +1,26 @@
+# Хуки репозитория. Запуск из корня: pre-commit run --all-files
+#
+# Конфигурация одна на весь репозиторий: pre-commit ищет её в корне Git,
+# а не в подкаталоге. Python-хуки ограничены platform/backend/, чтобы не
+# трогать фронтенд: у него свои oxlint и tsc -b.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  # Версия ruff держится такой же, как в platform/backend/requirements/dev.txt:
+  # хук и IDE должны форматировать одинаково.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.1
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        files: ^platform/backend/
+      - id: ruff-format
+        files: ^platform/backend/

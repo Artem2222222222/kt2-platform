@@ -14,8 +14,19 @@ select = ["E", "F", "W", "I", "UP", "B", "DJ"]
 
 [tool.coverage.run]
 source = ["."]
+# Миграции, тесты и настройки в процент не входят: это не бизнес-логика,
+# и требование «покрытие бэкенда не ниже 80 %» относится к коду приложений.
 omit = ["*/migrations/*", "*/tests/*", "config/*", "manage.py"]
+branch = true
 
 [tool.coverage.report]
 skip_covered = true
 show_missing = true
+# Требование Б10: покрытие бэкенда не ниже 80 %. Порог в конфигурации, а не
+# в голове: `coverage report` падает, если покрытие просело.
+fail_under = 80
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@overload",
+]
