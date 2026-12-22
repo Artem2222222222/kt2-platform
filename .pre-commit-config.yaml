@@ -24,3 +24,21 @@ repos:
         files: ^platform/backend/
       - id: ruff-format
         files: ^platform/backend/
+
+  # Фронтенд (И4): свои инструменты — oxlint и проверка типов.
+  # Хуки локальные: у них нет версионируемого репозитория, а npm.cmd нужен,
+  # потому что сборка и разработка идут на Windows.
+  - repo: local
+    hooks:
+      - id: frontend-oxlint
+        name: oxlint (frontend)
+        entry: npm.cmd --prefix platform/frontend run lint
+        language: system
+        files: ^platform/frontend/.*\.(ts|tsx|mjs|js)$
+        pass_filenames: false
+      - id: frontend-typecheck
+        name: tsc -b (frontend)
+        entry: npm.cmd --prefix platform/frontend run typecheck
+        language: system
+        files: ^platform/frontend/.*\.(ts|tsx)$
+        pass_filenames: false
