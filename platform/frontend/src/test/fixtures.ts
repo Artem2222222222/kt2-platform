@@ -5,6 +5,7 @@
  * работали с одинаковыми объектами и не расходились в ожиданиях.
  */
 import type {
+  AuditRecordDto,
   DocumentDto,
   InventoryDto,
   Paginated,
@@ -206,6 +207,21 @@ export const stats: WarehouseStatsDto = {
   documents_posted: 5,
   inventories_open: 2,
   movements: 40,
+};
+
+/** Запись журнала аудита (расширение Р9): проведение документа кладовщиком. */
+export const auditRecord: AuditRecordDto = {
+  id: 1,
+  created_at: '2026-12-22T10:15:00Z',
+  actor: 2,
+  actor_name: 'storekeeper',
+  action: 'posted',
+  action_display: 'Проведение',
+  entity: 'Документ',
+  object_id: '10',
+  object_repr: 'IN-DEMO-0009 (Приход, Проведён)',
+  changes: {},
+  comment: 'Проведён по накладной',
 };
 
 /** Ответ DRF: постраничный список. */

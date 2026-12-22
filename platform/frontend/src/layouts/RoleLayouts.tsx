@@ -57,6 +57,8 @@ export const ADMIN_NAV = nav(ADMIN_BASE, [
   ['/products', 'Товары'],
   ['/cells', 'Ячейки'],
   ['/employees', 'Сотрудники'],
+  // Расширение Р9: журнал действий видит только администратор.
+  ['/audit', 'Журнал действий'],
 ]);
 
 export function StorekeeperLayout() {

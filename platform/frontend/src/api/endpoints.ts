@@ -8,6 +8,7 @@
 import { api, unwrap } from './client';
 import type { paths } from './schema';
 import type {
+  AuditRecordDto,
   DepartmentDto,
   DocumentDto,
   DocumentTransitionInput,
@@ -45,6 +46,7 @@ export type EmployeesQuery = NonNullable<Operation<'/api/employees/', 'get'>['pa
 export type DepartmentsQuery = NonNullable<
   Operation<'/api/departments/', 'get'>['parameters']['query']
 >;
+export type AuditQuery = NonNullable<Operation<'/api/audit/', 'get'>['parameters']['query']>;
 
 /** Текущий пользователь и его роли — по этому ответу строится меню. */
 export function fetchCurrentUser(): Promise<UserDto> {
@@ -203,4 +205,13 @@ export function listEmployees(query: EmployeesQuery): Promise<Paginated<Employee
 
 export function listDepartments(query: DepartmentsQuery): Promise<Paginated<DepartmentDto>> {
   return unwrap(api.GET('/api/departments/', { params: { query } }));
+}
+
+// --------------------------------------------------------------------------- //
+// Журнал аудита (расширение Р9)
+// --------------------------------------------------------------------------- //
+
+/** Журнал действий: доступен только администратору. */
+export function listAudit(query: AuditQuery): Promise<Paginated<AuditRecordDto>> {
+  return unwrap(api.GET('/api/audit/', { params: { query } }));
 }

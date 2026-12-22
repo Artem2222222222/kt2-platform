@@ -211,6 +211,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/stock/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Выгрузить список в файл
+         * @description Отдаёт файл с текущим отбором: CSV или XLSX.
+         */
+        get: operations["stock_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/stock/{id}/": {
         parameters: {
             query?: never;
@@ -257,6 +277,26 @@ export interface paths {
          *     Метода DELETE нет: документ не удаляют, а отменяют.
          */
         post: operations["documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Выгрузить список в файл
+         * @description Отдаёт файл с текущим отбором: CSV или XLSX.
+         */
+        get: operations["documents_export_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -360,6 +400,26 @@ export interface paths {
          * @description Провести: приход увеличивает остатки, расход списывает с подбором ячеек.
          */
         post: operations["documents_post_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{id}/print/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Печатная форма документа
+         * @description Сервер отдаёт готовую HTML-страницу с позициями, историей статусов и местом для подписей; браузер печатает её в PDF.
+         */
+        get: operations["documents_print_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -513,6 +573,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/movements/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Выгрузить список в файл
+         * @description Отдаёт файл с текущим отбором: CSV или XLSX.
+         */
+        get: operations["movements_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/movements/{id}/": {
         parameters: {
             query?: never;
@@ -528,6 +608,50 @@ export interface paths {
          *     смотрят все роли — иначе кладовщик не увидит, кто израсходовал его товар.
          */
         get: operations["movements_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Журнал действий: администратор видит, кто и что менял.
+         *
+         *     Права — `IsAdminUser`: журнал содержит действия всех ролей, поэтому
+         *     кладовщику и логисту он не показывается (403), а анониму — 401.
+         */
+        get: operations["audit_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Журнал действий: администратор видит, кто и что менял.
+         *
+         *     Права — `IsAdminUser`: журнал содержит действия всех ролей, поэтому
+         *     кладовщику и логисту он не показывается (403), а анониму — 401.
+         */
+        get: operations["audit_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -616,6 +740,42 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description * `created` - Создание
+         *     * `updated` - Изменение
+         *     * `deleted` - Удаление
+         *     * `posted` - Проведение
+         *     * `cancelled` - Отмена
+         *     * `started` - Начало подсчёта
+         *     * `completed` - Завершение подсчёта
+         * @enum {string}
+         */
+        ActionEnum: "created" | "updated" | "deleted" | "posted" | "cancelled" | "started" | "completed";
+        /** @description Запись журнала для экрана аудита. */
+        AuditRecord: {
+            readonly id: number;
+            /**
+             * Когда
+             * Format: date-time
+             */
+            readonly created_at: string;
+            /** Кто */
+            readonly actor: number | null;
+            readonly actor_name: string;
+            /** Действие */
+            readonly action: components["schemas"]["ActionEnum"];
+            readonly action_display: string;
+            /** Объект */
+            readonly entity: string;
+            /** Идентификатор */
+            readonly object_id: string;
+            /** Название объекта */
+            readonly object_repr: string;
+            /** Изменения */
+            readonly changes: unknown;
+            /** Комментарий */
+            readonly comment: string;
+        };
         /** @enum {unknown} */
         BlankEnum: "";
         Department: {
@@ -925,6 +1085,21 @@ export interface components {
          * @enum {string}
          */
         MovementKindEnum: "income" | "outcome" | "inventory" | "cancel_income" | "cancel_outcome";
+        PaginatedAuditRecordList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AuditRecord"][];
+        };
         PaginatedDepartmentList: {
             /** @example 123 */
             count: number;
@@ -1774,6 +1949,28 @@ export interface operations {
             };
         };
     };
+    stock_export_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Формат файла: csv (по умолчанию) или xlsx */
+                export?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
     stock_retrieve: {
         parameters: {
             query?: never;
@@ -1862,6 +2059,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentWrite"];
+                };
+            };
+        };
+    };
+    documents_export_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Формат файла: csv (по умолчанию) или xlsx */
+                export?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };
@@ -2047,6 +2266,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Document"];
+                };
+            };
+        };
+    };
+    documents_print_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this документ. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };
@@ -2288,6 +2529,28 @@ export interface operations {
             };
         };
     };
+    movements_export_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Формат файла: csv (по умолчанию) или xlsx */
+                export?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
     movements_retrieve: {
         parameters: {
             query?: never;
@@ -2306,6 +2569,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StockMovement"];
+                };
+            };
+        };
+    };
+    audit_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `created` - Создание
+                 *     * `updated` - Изменение
+                 *     * `deleted` - Удаление
+                 *     * `posted` - Проведение
+                 *     * `cancelled` - Отмена
+                 *     * `started` - Начало подсчёта
+                 *     * `completed` - Завершение подсчёта
+                 */
+                action?: "cancelled" | "completed" | "created" | "deleted" | "posted" | "started" | "updated";
+                actor?: string;
+                created_after?: string;
+                created_before?: string;
+                entity?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAuditRecordList"];
+                };
+            };
+        };
+    };
+    audit_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this запись журнала. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditRecord"];
                 };
             };
         };

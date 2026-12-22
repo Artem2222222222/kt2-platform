@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "WMS — складская платформа (КТ-2, вариант 2)",
-    "version": "0.1.2",
+    "version": "0.3.0",
     "description": "API склада: товары, ячейки хранения, остатки, документы прихода и расхода, инвентаризация и история движения товара.\n\nРоли: кладовщик, логист, администратор. Авторизация — JWT: получите пару токенов на `POST /api/auth/token/` и передавайте access в заголовке `Authorization: Bearer <access>`.\n\nДокумент живёт по автомату «черновик → проведён → отменён». Список доступных текущему пользователю переходов приходит в поле `allowed_transitions` карточки документа."
   },
   "paths": {
@@ -149,54 +149,6 @@
       }
     },
     "/api/products/": {
-      "post": {
-        "operationId": "products_create",
-        "description": "Товары: читают все роли склада, меняют кладовщик и администратор.",
-        "summary": "Создать товар (кладовщик, администратор)",
-        "tags": [
-          "products"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductRequest"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "security": [
-          {
-            "jwtAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Product"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
       "get": {
         "operationId": "products_list",
         "description": "Товары: читают все роли склада, меняют кладовщик и администратор.",
@@ -300,6 +252,54 @@
             "description": ""
           }
         }
+      },
+      "post": {
+        "operationId": "products_create",
+        "description": "Товары: читают все роли склада, меняют кладовщик и администратор.",
+        "summary": "Создать товар (кладовщик, администратор)",
+        "tags": [
+          "products"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
       }
     },
     "/api/products/{id}/": {
@@ -340,6 +340,45 @@
             }
           }
         },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "products_retrieve",
+        "description": "Товары: читают все роли склада, меняют кладовщик и администратор.",
+        "summary": "Карточка товара",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this товар.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "products"
+        ],
         "security": [
           {
             "jwtAuth": []
@@ -451,96 +490,9 @@
             "description": ""
           }
         }
-      },
-      "get": {
-        "operationId": "products_retrieve",
-        "description": "Товары: читают все роли склада, меняют кладовщик и администратор.",
-        "summary": "Карточка товара",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "schema": {
-              "type": "integer"
-            },
-            "description": "A unique integer value identifying this товар.",
-            "required": true
-          }
-        ],
-        "tags": [
-          "products"
-        ],
-        "security": [
-          {
-            "jwtAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Product"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
       }
     },
     "/api/cells/": {
-      "post": {
-        "operationId": "cells_create",
-        "description": "Ячейки хранения: читают все роли, меняют кладовщик и администратор.",
-        "summary": "Создать ячейку (кладовщик, администратор)",
-        "tags": [
-          "cells"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WarehouseCellRequest"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/WarehouseCellRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/WarehouseCellRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "security": [
-          {
-            "jwtAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WarehouseCell"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
       "get": {
         "operationId": "cells_list",
         "description": "Ячейки хранения: читают все роли, меняют кладовщик и администратор.",
@@ -637,6 +589,54 @@
             "description": ""
           }
         }
+      },
+      "post": {
+        "operationId": "cells_create",
+        "description": "Ячейки хранения: читают все роли, меняют кладовщик и администратор.",
+        "summary": "Создать ячейку (кладовщик, администратор)",
+        "tags": [
+          "cells"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarehouseCellRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/WarehouseCellRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/WarehouseCellRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseCell"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
       }
     },
     "/api/cells/{id}/": {
@@ -677,6 +677,45 @@
             }
           }
         },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseCell"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "cells_retrieve",
+        "description": "Ячейки хранения: читают все роли, меняют кладовщик и администратор.",
+        "summary": "Карточка ячейки",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this ячейка хранения.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "cells"
+        ],
         "security": [
           {
             "jwtAuth": []
@@ -768,45 +807,6 @@
           },
           "required": true
         },
-        "security": [
-          {
-            "jwtAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WarehouseCell"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
-      "get": {
-        "operationId": "cells_retrieve",
-        "description": "Ячейки хранения: читают все роли, меняют кладовщик и администратор.",
-        "summary": "Карточка ячейки",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "schema": {
-              "type": "integer"
-            },
-            "description": "A unique integer value identifying this ячейка хранения.",
-            "required": true
-          }
-        ],
-        "tags": [
-          "cells"
-        ],
         "security": [
           {
             "jwtAuth": []
@@ -947,6 +947,51 @@
         }
       }
     },
+    "/api/stock/export/": {
+      "get": {
+        "operationId": "stock_export_retrieve",
+        "description": "Отдаёт файл с текущим отбором: CSV или XLSX.",
+        "summary": "Выгрузить список в файл",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "export",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            },
+            "description": "Формат файла: csv (по умолчанию) или xlsx"
+          }
+        ],
+        "tags": [
+          "stock"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/stock/{id}/": {
       "get": {
         "operationId": "stock_retrieve",
@@ -989,54 +1034,6 @@
       }
     },
     "/api/documents/": {
-      "post": {
-        "operationId": "documents_create",
-        "description": "Документы прихода и расхода.\n\nКладовщик видит только свои документы — чужой отдаёт 404. Логист и\nадминистратор видят все: логисту нужно отменять документы кладовщиков.\nМетода DELETE нет: документ не удаляют, а отменяют.",
-        "summary": "Создать черновик документа (кладовщик, администратор)",
-        "tags": [
-          "documents"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DocumentWriteRequest"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/DocumentWriteRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/DocumentWriteRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "security": [
-          {
-            "jwtAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DocumentWrite"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
       "get": {
         "operationId": "documents_list",
         "description": "Документы прихода и расхода.\n\nКладовщик видит только свои документы — чужой отдаёт 404. Логист и\nадминистратор видят все: логисту нужно отменять документы кладовщиков.\nМетода DELETE нет: документ не удаляют, а отменяют.",
@@ -1161,6 +1158,99 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaginatedDocumentList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "documents_create",
+        "description": "Документы прихода и расхода.\n\nКладовщик видит только свои документы — чужой отдаёт 404. Логист и\nадминистратор видят все: логисту нужно отменять документы кладовщиков.\nМетода DELETE нет: документ не удаляют, а отменяют.",
+        "summary": "Создать черновик документа (кладовщик, администратор)",
+        "tags": [
+          "documents"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentWrite"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/documents/export/": {
+      "get": {
+        "operationId": "documents_export_retrieve",
+        "description": "Отдаёт файл с текущим отбором: CSV или XLSX.",
+        "summary": "Выгрузить список в файл",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "export",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            },
+            "description": "Формат файла: csv (по умолчанию) или xlsx"
+          }
+        ],
+        "tags": [
+          "documents"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             },
@@ -1381,6 +1471,45 @@
           }
         }
       },
+      "get": {
+        "operationId": "documents_retrieve",
+        "description": "Документы прихода и расхода.\n\nКладовщик видит только свои документы — чужой отдаёт 404. Логист и\nадминистратор видят все: логисту нужно отменять документы кладовщиков.\nМетода DELETE нет: документ не удаляют, а отменяют.",
+        "summary": "Карточка документа",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this документ.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "documents"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
       "put": {
         "operationId": "documents_update",
         "description": "Документы прихода и расхода.\n\nКладовщик видит только свои документы — чужой отдаёт 404. Логист и\nадминистратор видят все: логисту нужно отменять документы кладовщиков.\nМетода DELETE нет: документ не удаляют, а отменяют.",
@@ -1433,45 +1562,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DocumentWrite"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      },
-      "get": {
-        "operationId": "documents_retrieve",
-        "description": "Документы прихода и расхода.\n\nКладовщик видит только свои документы — чужой отдаёт 404. Логист и\nадминистратор видят все: логисту нужно отменять документы кладовщиков.\nМетода DELETE нет: документ не удаляют, а отменяют.",
-        "summary": "Карточка документа",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "schema": {
-              "type": "integer"
-            },
-            "description": "A unique integer value identifying this документ.",
-            "required": true
-          }
-        ],
-        "tags": [
-          "documents"
-        ],
-        "security": [
-          {
-            "jwtAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Document"
                 }
               }
             },
@@ -1600,33 +1690,25 @@
         }
       }
     },
-    "/api/inventories/": {
-      "post": {
-        "operationId": "inventories_create",
-        "description": "Инвентаризация: подсчёт факта, документ расхождений и корректировка остатков.",
-        "summary": "Создать инвентаризацию (кладовщик, администратор)",
-        "tags": [
-          "inventories"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InventoryWriteRequest"
-              }
+    "/api/documents/{id}/print/": {
+      "get": {
+        "operationId": "documents_print_retrieve",
+        "description": "Сервер отдаёт готовую HTML-страницу с позициями, историей статусов и местом для подписей; браузер печатает её в PDF.",
+        "summary": "Печатная форма документа",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
             },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/InventoryWriteRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/InventoryWriteRequest"
-              }
-            }
+            "description": "A unique integer value identifying this документ.",
+            "required": true
           }
-        },
+        ],
+        "tags": [
+          "documents"
+        ],
         "security": [
           {
             "jwtAuth": []
@@ -1636,18 +1718,21 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InventoryWrite"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             },
             "description": ""
           }
         }
-      },
+      }
+    },
+    "/api/inventories/": {
       "get": {
         "operationId": "inventories_list",
         "description": "Инвентаризация: подсчёт факта, документ расхождений и корректировка остатков.",
@@ -1759,6 +1844,53 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaginatedInventoryList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "inventories_create",
+        "description": "Инвентаризация: подсчёт факта, документ расхождений и корректировка остатков.",
+        "summary": "Создать инвентаризацию (кладовщик, администратор)",
+        "tags": [
+          "inventories"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryWriteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryWriteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryWriteRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryWrite"
                 }
               }
             },
@@ -2166,6 +2298,51 @@
         }
       }
     },
+    "/api/movements/export/": {
+      "get": {
+        "operationId": "movements_export_retrieve",
+        "description": "Отдаёт файл с текущим отбором: CSV или XLSX.",
+        "summary": "Выгрузить список в файл",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "export",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx"
+              ]
+            },
+            "description": "Формат файла: csv (по умолчанию) или xlsx"
+          }
+        ],
+        "tags": [
+          "movements"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/movements/{id}/": {
       "get": {
         "operationId": "movements_retrieve",
@@ -2207,7 +2384,200 @@
         }
       }
     },
+    "/api/audit/": {
+      "get": {
+        "operationId": "audit_list",
+        "description": "Журнал действий: администратор видит, кто и что менял.\n\nПрава — `IsAdminUser`: журнал содержит действия всех ролей, поэтому\nкладовщику и логисту он не показывается (403), а анониму — 401.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "schema": {
+              "type": "string",
+              "title": "Действие",
+              "enum": [
+                "cancelled",
+                "completed",
+                "created",
+                "deleted",
+                "posted",
+                "started",
+                "updated"
+              ]
+            },
+            "description": "* `created` - Создание\n* `updated` - Изменение\n* `deleted` - Удаление\n* `posted` - Проведение\n* `cancelled` - Отмена\n* `started` - Начало подсчёта\n* `completed` - Завершение подсчёта"
+          },
+          {
+            "in": "query",
+            "name": "actor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "created_after",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "created_before",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ordering",
+            "required": false,
+            "in": "query",
+            "description": "Which field to use when ordering the results.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "A search term.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAuditRecordList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/audit/{id}/": {
+      "get": {
+        "operationId": "audit_retrieve",
+        "description": "Журнал действий: администратор видит, кто и что менял.\n\nПрава — `IsAdminUser`: журнал содержит действия всех ролей, поэтому\nкладовщику и логисту он не показывается (403), а анониму — 401.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this запись журнала.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditRecord"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/api/employees/": {
+      "get": {
+        "operationId": "employees_list",
+        "description": "CRUD для сотрудников: list, retrieve, create, update, destroy.",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "employees"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedEmployeeList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
       "post": {
         "operationId": "employees_create",
         "description": "CRUD для сотрудников: list, retrieve, create, update, destroy.",
@@ -2254,44 +2624,6 @@
             "description": ""
           }
         }
-      },
-      "get": {
-        "operationId": "employees_list",
-        "description": "CRUD для сотрудников: list, retrieve, create, update, destroy.",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "A page number within the paginated result set.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "tags": [
-          "employees"
-        ],
-        "security": [
-          {
-            "jwtAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedEmployeeList"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
       }
     },
     "/api/employees/{id}/": {
@@ -2331,6 +2663,44 @@
             }
           }
         },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Employee"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "employees_retrieve",
+        "description": "CRUD для сотрудников: list, retrieve, create, update, destroy.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this сотрудник.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "employees"
+        ],
         "security": [
           {
             "jwtAuth": []
@@ -2440,23 +2810,25 @@
             "description": ""
           }
         }
-      },
+      }
+    },
+    "/api/departments/": {
       "get": {
-        "operationId": "employees_retrieve",
-        "description": "CRUD для сотрудников: list, retrieve, create, update, destroy.",
+        "operationId": "departments_list",
+        "description": "CRUD для отделов.",
         "parameters": [
           {
-            "in": "path",
-            "name": "id",
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
             "schema": {
               "type": "integer"
-            },
-            "description": "A unique integer value identifying this сотрудник.",
-            "required": true
+            }
           }
         ],
         "tags": [
-          "employees"
+          "departments"
         ],
         "security": [
           {
@@ -2471,16 +2843,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Employee"
+                  "$ref": "#/components/schemas/PaginatedDepartmentList"
                 }
               }
             },
             "description": ""
           }
         }
-      }
-    },
-    "/api/departments/": {
+      },
       "post": {
         "operationId": "departments_create",
         "description": "CRUD для отделов.",
@@ -2527,44 +2897,6 @@
             "description": ""
           }
         }
-      },
-      "get": {
-        "operationId": "departments_list",
-        "description": "CRUD для отделов.",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "A page number within the paginated result set.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "tags": [
-          "departments"
-        ],
-        "security": [
-          {
-            "jwtAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PaginatedDepartmentList"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
       }
     },
     "/api/departments/{id}/": {
@@ -2604,6 +2936,44 @@
             }
           }
         },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Department"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "get": {
+        "operationId": "departments_retrieve",
+        "description": "CRUD для отделов.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this отдел.",
+            "required": true
+          }
+        ],
+        "tags": [
+          "departments"
+        ],
         "security": [
           {
             "jwtAuth": []
@@ -2713,49 +3083,100 @@
             "description": ""
           }
         }
-      },
-      "get": {
-        "operationId": "departments_retrieve",
-        "description": "CRUD для отделов.",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "schema": {
-              "type": "integer"
-            },
-            "description": "A unique integer value identifying this отдел.",
-            "required": true
-          }
-        ],
-        "tags": [
-          "departments"
-        ],
-        "security": [
-          {
-            "jwtAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Department"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
       }
     }
   },
   "components": {
     "schemas": {
+      "ActionEnum": {
+        "enum": [
+          "created",
+          "updated",
+          "deleted",
+          "posted",
+          "cancelled",
+          "started",
+          "completed"
+        ],
+        "type": "string",
+        "description": "* `created` - Создание\n* `updated` - Изменение\n* `deleted` - Удаление\n* `posted` - Проведение\n* `cancelled` - Отмена\n* `started` - Начало подсчёта\n* `completed` - Завершение подсчёта"
+      },
+      "AuditRecord": {
+        "type": "object",
+        "description": "Запись журнала для экрана аудита.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "title": "Когда"
+          },
+          "actor": {
+            "type": "integer",
+            "readOnly": true,
+            "nullable": true,
+            "title": "Кто"
+          },
+          "actor_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActionEnum"
+              }
+            ],
+            "readOnly": true,
+            "title": "Действие"
+          },
+          "action_display": {
+            "type": "string",
+            "readOnly": true
+          },
+          "entity": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Объект"
+          },
+          "object_id": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Идентификатор"
+          },
+          "object_repr": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Название объекта"
+          },
+          "changes": {
+            "readOnly": true,
+            "title": "Изменения"
+          },
+          "comment": {
+            "type": "string",
+            "readOnly": true,
+            "title": "Комментарий"
+          }
+        },
+        "required": [
+          "action",
+          "action_display",
+          "actor",
+          "actor_name",
+          "changes",
+          "comment",
+          "created_at",
+          "entity",
+          "id",
+          "object_id",
+          "object_repr"
+        ]
+      },
       "BlankEnum": {
         "enum": [
           ""
@@ -3559,6 +3980,37 @@
         ],
         "type": "string",
         "description": "* `income` - Приход по документу\n* `outcome` - Расход по документу\n* `inventory` - Корректировка по инвентаризации\n* `cancel_income` - Отмена прихода\n* `cancel_outcome` - Отмена расхода"
+      },
+      "PaginatedAuditRecordList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditRecord"
+            }
+          }
+        }
       },
       "PaginatedDepartmentList": {
         "type": "object",

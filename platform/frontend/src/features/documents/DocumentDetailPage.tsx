@@ -28,6 +28,7 @@ import {
   formatQuantity,
 } from '../../lib/labels';
 import { DocumentTransitionForm } from './DocumentTransitionForm';
+import { PrintDocumentButton } from './PrintDocumentButton';
 
 export async function documentDetailLoader({ params }: LoaderFunctionArgs) {
   const id = Number(params.id);
@@ -111,6 +112,9 @@ export function DocumentDetailPage() {
         </div>
         <StatusBadge label={DOCUMENT_STATUS_LABEL[status]} tone={DOCUMENT_STATUS_TONE[status]} />
       </div>
+
+      {/* Печатная форма формируется на сервере и открывается в новой вкладке. */}
+      <PrintDocumentButton documentId={data.id} />
 
       <dl className="facts">
         <div className="facts__item">
