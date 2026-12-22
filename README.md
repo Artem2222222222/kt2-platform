@@ -372,9 +372,9 @@ python -m coverage run --source=. manage.py test --settings=config.settings.test
 python -m coverage report
 ```
 
-Текущий результат: **171 тест**, покрытие **97 %** (миграции, тесты и настройки
-в процент не входят). Фронтенд проверяется отдельно: 93 теста Vitest и 7 сценариев
-Playwright (см. раздел «Фронтенд»).
+Текущий результат: **201 тест**, покрытие **96 %** (миграции, тесты и настройки
+в процент не входят). Фронтенд проверяется отдельно: 108 тестов Vitest и
+13 сценариев Playwright (см. раздел «Фронтенд»).
 
 Обязательные по методичке проверки покрыты:
 
@@ -507,7 +507,7 @@ cd platform
 docker compose -f docker-compose.prod.yml --env-file .env.prod --profile frontend up -d --build
 docker compose -f docker-compose.prod.yml --env-file .env.prod ps -a
 
-curl -k https://localhost:8443/healthz/                    # {"status": "ok", "version": "0.3.0"}
+curl -k https://localhost:8443/healthz/                    # {"status": "ok", "version": "1.0.0"}
 curl -k -o /dev/null -w "%{http_code}\n" https://localhost:8443/storekeeper/documents
 ```
 
