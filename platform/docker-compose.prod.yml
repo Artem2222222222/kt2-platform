@@ -1,0 +1,117 @@
+# Прод-подобный стенд платформы «Склад (WMS)».
+#
+#   cp .env.prod.example .env.prod
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#
+# Своё имя проекта: volume'ы не пересекаются с окружением разработки.
+# Порты 80 и 443 заняты проектом магазина, поэтому стенд слушает 8080 и 8443.
+name: wms-prod
+
+# Общий блок для migrate и web: один образ, одна сборка, одни переменные.
+# Ключи, начинающиеся с x-, Docker Compose игнорирует.
+x-app: &app
+  image: wms-web:${APP_VERSION}
+  build:
+    context: ./backend
+    target: prod
+  env_file: .env.prod
+  environment:
+    DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: 1025
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Миграции — отдельный одноразовый шаг: при нескольких экземплярах приложения
+  # они не должны применяться одновременно из каждого контейнера.
+  migrate:
+    <<: *app
+    # entrypoint образа отменяем: собирать статику перед миграциями не нужно.
+    entrypoint: []
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    restart: unless-stopped
+    volumes:
+      - static_data:/app/staticfiles
+      - media_data:/app/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # curl в slim-образе нет, поэтому проверяем через стандартную библиотеку.
+      # Проверка идёт по HTTP внутри docker-сети и не должна попадать под редирект
+      # на HTTPS: именно для этого в prod.py есть SECURE_REDIRECT_EXEMPT для /healthz/.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz/')"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    ports:
+      - "${NGINX_HTTP_PORT:-8080}:80"
+      - "${NGINX_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - static_data:/app/staticfiles:ro
+      - media_data:/app/media:ro
+      # Сборка React: её кладёт сюда сервис frontend (см. блок ниже).
+      - frontend_data:/app/frontend:ro
+    depends_on:
+      web:
+        condition: service_healthy
+
+  # Сборка SPA. Сервис добавляет фронтенд-часть платформы: пока каталога
+  # frontend/ нет, сервис отключён профилем и обычный up его не запускает.
+  # Он собирает статику в общий с nginx том frontend_data.
+  frontend:
+    profiles: ["frontend"]
+    image: wms-frontend:${APP_VERSION}
+    build:
+      context: ./frontend
+      target: prod
+    restart: "no"
+    volumes:
+      - frontend_data:/app/dist
+    command: ["sh", "-c", "cp -r /app/dist/. /app/frontend/"]
+
+  mailpit:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      # Почта стенда доступна только с этого компьютера и на другом порту,
+      # чем Mailpit разработки (8027).
+      - "127.0.0.1:8028:8025"
+
+volumes:
+  pgdata:
+  static_data:
+  media_data:
+  frontend_data:

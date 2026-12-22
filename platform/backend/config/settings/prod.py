@@ -1,10 +1,16 @@
+"""Настройки прод-подобного стенда.
+
+Отличия от base: реальные домены из окружения, HTTPS-заголовки, HSTS и
+почта через SMTP. Секретов в файле нет — всё приходит из `.env.prod`.
+"""
+
 from .base import *  # noqa: F401,F403
 
 DEBUG = False
 
 # Список доменов обязателен: без переменной настройки упадут с ImproperlyConfigured.
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
-CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")  # noqa: F405
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])  # noqa: F405
 
 # Django стоит за nginx: HTTPS терминируется на прокси.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -19,17 +25,18 @@ SECURE_HSTS_SECONDS = 60
 # поднимают до года (31536000), отменить его в браузерах быстро нельзя.
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # В проде консольный бэкенд почты недопустим (Django проверяет это как mail.E001).
 MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
         "OPTIONS": {
-            "host": env("EMAIL_HOST", default="localhost"),
-            "port": env.int("EMAIL_PORT", default=25),
-            "username": env("EMAIL_USER", default=""),
-            "password": env("EMAIL_PASSWORD", default=""),
-            "use_tls": env.bool("EMAIL_USE_TLS", default=False),
+            "host": env("EMAIL_HOST", default="localhost"),  # noqa: F405
+            "port": env.int("EMAIL_PORT", default=25),  # noqa: F405
+            "username": env("EMAIL_USER", default=""),  # noqa: F405
+            "password": env("EMAIL_PASSWORD", default=""),  # noqa: F405
+            "use_tls": env.bool("EMAIL_USE_TLS", default=False),  # noqa: F405
         },
     },
 }
