@@ -31,15 +31,11 @@ class ConstraintTests(WarehouseTestCase, TestCase):
     def test_stock_item_is_unique_per_product_and_cell(self):
         self.set_stock(self.product, self.cell_a, "5")
         with self.assertRaises(IntegrityError), transaction.atomic():
-            StockItem.objects.create(
-                product=self.product, cell=self.cell_a, quantity=Decimal("1")
-            )
+            StockItem.objects.create(product=self.product, cell=self.cell_a, quantity=Decimal("1"))
 
     def test_stock_item_quantity_cannot_be_negative(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
-            StockItem.objects.create(
-                product=self.product, cell=self.cell_a, quantity=Decimal("-1")
-            )
+            StockItem.objects.create(product=self.product, cell=self.cell_a, quantity=Decimal("-1"))
 
     def test_document_line_quantity_must_be_positive(self):
         document = Document.objects.create(
@@ -74,9 +70,7 @@ class ConstraintTests(WarehouseTestCase, TestCase):
 
     def test_inventory_line_position_is_unique(self):
         inventory = Inventory.objects.create(number="INV-1", author=self.storekeeper)
-        InventoryLine.objects.create(
-            inventory=inventory, product=self.product, cell=self.cell_a
-        )
+        InventoryLine.objects.create(inventory=inventory, product=self.product, cell=self.cell_a)
         with self.assertRaises(IntegrityError), transaction.atomic():
             InventoryLine.objects.create(
                 inventory=inventory, product=self.product, cell=self.cell_a

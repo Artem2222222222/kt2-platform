@@ -7,7 +7,7 @@
 
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
-from .workflow import ROLES, ROLE_ADMIN, ROLE_LOGIST, ROLE_STOREKEEPER, has_any_role
+from .workflow import ROLE_ADMIN, ROLE_LOGIST, ROLE_STOREKEEPER, ROLES, has_any_role
 
 
 class HasWarehouseRole(BasePermission):

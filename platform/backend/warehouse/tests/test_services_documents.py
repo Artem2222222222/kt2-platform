@@ -63,9 +63,7 @@ class PostIncomeTests(WarehouseTestCase, TestCase):
         self.assertEqual(document.lines.get().direction, LineDirection.IN)
 
     def test_post_income_without_cell_is_rejected(self):
-        document = self.make_income(
-            [{"product": self.product, "quantity": Decimal("1")}]
-        )
+        document = self.make_income([{"product": self.product, "quantity": Decimal("1")}])
         with self.assertRaises(WarehouseError) as ctx:
             services.post_document(document, user=self.storekeeper)
         self.assertIn("ячейка", str(ctx.exception))
@@ -290,9 +288,7 @@ class CancelDocumentTests(WarehouseTestCase, TestCase):
         # Возврат идёт ровно в те ячейки, откуда товар ушёл.
         self.assertEqual(self.stock_of(self.product, self.cell_a), Decimal("5"))
         self.assertEqual(self.stock_of(self.product, self.cell_b), Decimal("5"))
-        self.assertEqual(
-            StockMovement.objects.filter(kind=MovementKind.CANCEL_OUTCOME).count(), 2
-        )
+        self.assertEqual(StockMovement.objects.filter(kind=MovementKind.CANCEL_OUTCOME).count(), 2)
 
     def test_storekeeper_cannot_cancel(self):
         document = services.create_document(
@@ -341,9 +337,7 @@ class CreateDocumentTests(WarehouseTestCase, TestCase):
                 doc_type=DocumentType.INCOME,
                 author=self.storekeeper,
                 number="IN-DUP",
-                lines=[
-                    {"product": self.product, "cell": self.cell_a, "quantity": Decimal("1")}
-                ],
+                lines=[{"product": self.product, "cell": self.cell_a, "quantity": Decimal("1")}],
             )
         self.assertIn("уже существует", str(ctx.exception))
 
@@ -352,9 +346,7 @@ class CreateDocumentTests(WarehouseTestCase, TestCase):
             services.create_document(
                 doc_type=DocumentType.ADJUSTMENT,
                 author=self.storekeeper,
-                lines=[
-                    {"product": self.product, "cell": self.cell_a, "quantity": Decimal("1")}
-                ],
+                lines=[{"product": self.product, "cell": self.cell_a, "quantity": Decimal("1")}],
             )
 
     def test_empty_document_is_rejected(self):

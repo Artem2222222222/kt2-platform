@@ -246,6 +246,12 @@ python manage.py seed_demo
 документом расхождений, инвентаризацию в работе и черновик по всему складу.
 Повторный запуск не создаёт дублей.
 
+Два товара приходят сразу в две ячейки, поэтому подбор ячеек видно на демо-данных
+без ручной подготовки: расход `OUT-DEMO-0001` списывает 15 единиц `SKU-1001`
+как 10 из `B-02-02` и 5 из `A-01-01`, а 7 единиц `SKU-1003` — как 5 из `A-01-02`
+и 2 из `B-02-01`. В `GET /api/movements/?document=<id>` это четыре отдельные
+записи по двум строкам документа.
+
 ### Пользователи (логин / пароль / роль)
 
 | Логин | Пароль | Роль |
@@ -273,7 +279,7 @@ docker compose exec web python manage.py setup_groups
 docker compose exec web python manage.py seed_demo
 ```
 
-Проверка: <http://localhost:8001/healthz/> → `{"status": "ok", "version": "0.1.0"}`,
+Проверка: <http://localhost:8001/healthz/> → `{"status": "ok", "version": "0.1.1"}`,
 Swagger UI — <http://localhost:8001/api/docs/>, почтовая ловушка —
 <http://localhost:8027>.
 

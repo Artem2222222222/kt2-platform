@@ -281,7 +281,9 @@ class DocumentViewSet(
         request=DocumentTransitionSerializer,
         responses={200: DocumentSerializer},
     )
-    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsStorekeeperOrAdmin])
+    @action(
+        detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsStorekeeperOrAdmin]
+    )
     def post(self, request, pk=None):
         """Провести: приход увеличивает остатки, расход списывает с подбором ячеек."""
         data = DocumentTransitionSerializer(data=request.data)
@@ -394,15 +396,14 @@ class InventoryViewSet(
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return Inventory.objects.none()
-        queryset = (
-            Inventory.objects.select_related("author", "discrepancy_document")
-            .prefetch_related(
-                "cells",
-                Prefetch(
-                    "lines",
-                    queryset=InventoryLine.objects.select_related("product", "cell"),
-                ),
-            )
+        queryset = Inventory.objects.select_related(
+            "author", "discrepancy_document"
+        ).prefetch_related(
+            "cells",
+            Prefetch(
+                "lines",
+                queryset=InventoryLine.objects.select_related("product", "cell"),
+            ),
         )
         if has_any_role(self.request.user, ROLE_LOGIST, ROLE_ADMIN):
             return queryset
@@ -428,7 +429,9 @@ class InventoryViewSet(
         request=None,
         responses={200: InventorySerializer},
     )
-    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsStorekeeperOrAdmin])
+    @action(
+        detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsStorekeeperOrAdmin]
+    )
     def start(self, request, pk=None):
         """Зафиксировать учётные количества по позициям и перейти в статус «идёт подсчёт»."""
         try:
@@ -443,7 +446,9 @@ class InventoryViewSet(
         request=InventoryCompleteSerializer,
         responses={200: InventorySerializer},
     )
-    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsStorekeeperOrAdmin])
+    @action(
+        detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsStorekeeperOrAdmin]
+    )
     def complete(self, request, pk=None):
         """Ввести фактические количества: остатки корректируются, создаётся документ расхождений."""
         data = InventoryCompleteSerializer(data=request.data)
