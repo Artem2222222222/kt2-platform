@@ -132,9 +132,7 @@ class FilterTests(WarehouseTestCase, TestCase):
         self.assertEqual(len(response.json()["results"]), 1)
 
     def test_filter_movements_by_cell_matches_both_sides(self):
-        response = self.api(self.logist).get(
-            reverse("movement-list"), {"cell": self.cell_a.pk}
-        )
+        response = self.api(self.logist).get(reverse("movement-list"), {"cell": self.cell_a.pk})
         self.assertEqual(len(response.json()["results"]), 1)
 
     def test_filter_cells_by_has_capacity(self):
@@ -142,9 +140,7 @@ class FilterTests(WarehouseTestCase, TestCase):
         self.assertEqual([item["code"] for item in response.json()["results"]], ["C-03-01"])
 
     def test_filter_documents_by_has_attachment(self):
-        response = self.api(self.logist).get(
-            reverse("document-list"), {"has_attachment": "false"}
-        )
+        response = self.api(self.logist).get(reverse("document-list"), {"has_attachment": "false"})
         self.assertEqual(len(response.json()["results"]), 2)
 
     def test_filter_documents_by_author(self):
@@ -173,18 +169,14 @@ class OrderingAndPaginationTests(WarehouseTestCase, TestCase):
             )
 
     def test_ordering_by_number(self):
-        response = self.api(self.logist).get(
-            reverse("document-list"), {"ordering": "number"}
-        )
+        response = self.api(self.logist).get(reverse("document-list"), {"ordering": "number"})
         self.assertEqual(
             [item["number"] for item in response.json()["results"]],
             ["IN-S-0", "IN-S-1", "IN-S-2"],
         )
 
     def test_ordering_descending(self):
-        response = self.api(self.logist).get(
-            reverse("document-list"), {"ordering": "-number"}
-        )
+        response = self.api(self.logist).get(reverse("document-list"), {"ordering": "-number"})
         self.assertEqual(
             [item["number"] for item in response.json()["results"]],
             ["IN-S-2", "IN-S-1", "IN-S-0"],
@@ -198,9 +190,7 @@ class OrderingAndPaginationTests(WarehouseTestCase, TestCase):
         self.assertIsNotNone(body["next"])
 
     def test_second_page(self):
-        response = self.api(self.logist).get(
-            reverse("document-list"), {"page_size": 2, "page": 2}
-        )
+        response = self.api(self.logist).get(reverse("document-list"), {"page_size": 2, "page": 2})
         self.assertEqual(len(response.json()["results"]), 1)
 
     def test_page_size_is_capped(self):
@@ -267,9 +257,7 @@ class MovementHistoryTests(WarehouseTestCase, TestCase):
         movement = StockMovement.objects.create(
             product=self.product, cell_to=self.cell_a, quantity=Decimal("1")
         )
-        response = self.api(self.storekeeper).delete(
-            reverse("movement-detail", args=[movement.pk])
-        )
+        response = self.api(self.storekeeper).delete(reverse("movement-detail", args=[movement.pk]))
         self.assertEqual(response.status_code, 405)
 
     def test_document_history_is_exposed(self):
@@ -280,9 +268,7 @@ class MovementHistoryTests(WarehouseTestCase, TestCase):
             lines=[{"product": self.product, "cell": self.cell_a, "quantity": Decimal("1")}],
         )
         services.post_document(document, user=self.storekeeper, comment="Принято")
-        body = self.api(self.logist).get(
-            reverse("document-detail", args=[document.pk])
-        ).json()
+        body = self.api(self.logist).get(reverse("document-detail", args=[document.pk])).json()
         self.assertEqual(len(body["history"]), 2)
         self.assertEqual(body["history"][-1]["to_status"], "posted")
         self.assertEqual(body["history"][-1]["changed_by_username"], "storekeeper")

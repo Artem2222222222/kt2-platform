@@ -4,4 +4,4 @@
 (vX.Y.Z) и в теге образа wms-web:X.Y.Z. Её показывает /healthz/.
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"

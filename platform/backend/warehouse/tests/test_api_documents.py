@@ -139,7 +139,9 @@ class DocumentApiTests(WarehouseTestCase, TestCase):
         self.assertEqual(
             self.api(self.storekeeper).get(url).json()["allowed_transitions"], ["posted"]
         )
-        self.assertEqual(self.api(self.logist).get(url).json()["allowed_transitions"], ["cancelled"])
+        self.assertEqual(
+            self.api(self.logist).get(url).json()["allowed_transitions"], ["cancelled"]
+        )
         self.assertEqual(
             sorted(self.api(self.admin).get(url).json()["allowed_transitions"]),
             ["cancelled", "posted"],
@@ -154,10 +156,10 @@ class DocumentApiTests(WarehouseTestCase, TestCase):
         )
         services.post_document(document, user=self.storekeeper)
         url = reverse("document-detail", args=[document.pk])
+        self.assertEqual(self.api(self.storekeeper).get(url).json()["allowed_transitions"], [])
         self.assertEqual(
-            self.api(self.storekeeper).get(url).json()["allowed_transitions"], []
+            self.api(self.logist).get(url).json()["allowed_transitions"], ["cancelled"]
         )
-        self.assertEqual(self.api(self.logist).get(url).json()["allowed_transitions"], ["cancelled"])
 
     def test_update_draft_document(self):
         document = services.create_document(
@@ -226,9 +228,7 @@ class DocumentApiTests(WarehouseTestCase, TestCase):
             number="IN-A-9",
             lines=[{"product": self.product, "cell": self.cell_a, "quantity": Decimal("1")}],
         )
-        response = self.api(self.storekeeper).delete(
-            reverse("document-detail", args=[document.pk])
-        )
+        response = self.api(self.storekeeper).delete(reverse("document-detail", args=[document.pk]))
         self.assertEqual(response.status_code, 405)
 
     def test_pick_cells_endpoint_returns_plan(self):
@@ -268,9 +268,7 @@ class AttachmentTests(WarehouseTestCase, TestCase):
         return {
             "doc_type": DocumentType.INCOME,
             "attachment": upload,
-            "lines": [
-                {"product": self.product.pk, "cell": self.cell_a.pk, "quantity": "1"}
-            ],
+            "lines": [{"product": self.product.pk, "cell": self.cell_a.pk, "quantity": "1"}],
         }
 
     def test_valid_attachment_passes_validation(self):
@@ -281,9 +279,7 @@ class AttachmentTests(WarehouseTestCase, TestCase):
         self.assertTrue(serializer.is_valid(), serializer.errors)
 
     def test_wrong_extension_is_rejected(self):
-        upload = SimpleUploadedFile(
-            "virus.exe", b"MZ", content_type="application/octet-stream"
-        )
+        upload = SimpleUploadedFile("virus.exe", b"MZ", content_type="application/octet-stream")
         serializer = DocumentWriteSerializer(data=self.payload(upload))
         self.assertFalse(serializer.is_valid())
         self.assertIn("attachment", serializer.errors)

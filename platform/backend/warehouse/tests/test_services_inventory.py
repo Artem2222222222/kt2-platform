@@ -26,10 +26,7 @@ class StartInventoryTests(WarehouseTestCase, TestCase):
         self.assertEqual(inventory.status, InventoryStatus.IN_PROGRESS)
         self.assertIsNotNone(inventory.started_at)
         self.assertEqual(
-            sorted(
-                (line.cell.code, line.expected_quantity)
-                for line in inventory.lines.all()
-            ),
+            sorted((line.cell.code, line.expected_quantity) for line in inventory.lines.all()),
             [("A-01-01", Decimal("10")), ("B-02-01", Decimal("4"))],
         )
 
@@ -230,9 +227,7 @@ class AddInventoryLineTests(WarehouseTestCase, TestCase):
     def test_add_line_uses_current_stock_as_expected(self):
         self.set_stock(self.product, self.cell_a, "6")
         inventory = Inventory.objects.create(number="INV-A-1", author=self.storekeeper)
-        line = services.add_inventory_line(
-            inventory, product=self.product, cell=self.cell_a
-        )
+        line = services.add_inventory_line(inventory, product=self.product, cell=self.cell_a)
         self.assertEqual(line.expected_quantity, Decimal("6"))
         self.assertIsNone(line.actual_quantity)
 

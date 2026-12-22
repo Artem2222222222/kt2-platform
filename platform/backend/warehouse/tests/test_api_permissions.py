@@ -15,7 +15,7 @@ from rest_framework.test import APIClient
 
 from warehouse import services
 from warehouse.enums import DocumentType
-from warehouse.models import Document, Inventory
+from warehouse.models import Inventory
 
 from .base import DEFAULT_PASSWORD, WarehouseTestCase
 
@@ -158,7 +158,9 @@ class RolePermissionTests(WarehouseTestCase, TestCase):
         )
         client = self.api(self.admin)
         self.assertEqual(
-            client.post(reverse("document-post", args=[document.pk]), {}, format="json").status_code,
+            client.post(
+                reverse("document-post", args=[document.pk]), {}, format="json"
+            ).status_code,
             200,
         )
         self.assertEqual(
@@ -220,11 +222,11 @@ class ObjectLevelTests(WarehouseTestCase, TestCase):
         own = Inventory.objects.create(number="INV-O-1", author=self.storekeeper)
         foreign = Inventory.objects.create(number="INV-O-2", author=self.logist)
         client = self.api(self.storekeeper)
-        numbers = [item["number"] for item in client.get(reverse("inventory-list")).json()["results"]]
+        numbers = [
+            item["number"] for item in client.get(reverse("inventory-list")).json()["results"]
+        ]
         self.assertEqual(numbers, ["INV-O-1"])
         self.assertEqual(
             client.get(reverse("inventory-detail", args=[foreign.pk])).status_code, 404
         )
-        self.assertEqual(
-            client.get(reverse("inventory-detail", args=[own.pk])).status_code, 200
-        )
+        self.assertEqual(client.get(reverse("inventory-detail", args=[own.pk])).status_code, 200)
