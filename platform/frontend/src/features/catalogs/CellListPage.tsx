@@ -171,12 +171,7 @@ export function CellListPage() {
       </p>
 
       <FilterBar
-        onReset={() => {
-          list.setFilter('zone', undefined);
-          list.setFilter('is_active', undefined);
-          list.setFilter('has_capacity', undefined);
-          list.setSearchInput('');
-        }}
+        onReset={list.resetFilters}
       >
         <SearchField
           id="cells-search"

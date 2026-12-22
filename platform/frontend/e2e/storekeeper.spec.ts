@@ -34,4 +34,22 @@ test.describe('кладовщик', () => {
     // Кнопка перехода построена по `allowed_transitions`, которые вернул сервер.
     await expect(page.getByRole('button', { name: 'Провести' })).toBeVisible();
   });
+
+  test('кнопка сброса очищает фильтры, а меню роли всегда на виду', async ({ page }) => {
+    await login(page, 'storekeeper');
+
+    await page.goto('/storekeeper/documents?status=draft&search=IN&ordering=-number');
+    await expect(page.getByLabel('Статус')).toHaveValue('draft');
+    await expect(page.getByLabel('Поиск')).toHaveValue('IN');
+
+    // Кнопки «Меню» в шапке быть не должно: навигация видна всегда.
+    await expect(page.getByRole('button', { name: 'Меню' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: /Разделы роли/ })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Сбросить фильтры' }).click();
+
+    await expect(page).toHaveURL(/\/storekeeper\/documents$/);
+    await expect(page.getByLabel('Статус')).toHaveValue('');
+    await expect(page.getByLabel('Поиск')).toHaveValue('');
+  });
 });

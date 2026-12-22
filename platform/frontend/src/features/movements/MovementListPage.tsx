@@ -120,13 +120,7 @@ export function MovementListPage() {
       </p>
 
       <FilterBar
-        onReset={() => {
-          list.setFilter('kind', undefined);
-          list.setFilter('product_sku', undefined);
-          list.setFilter('document', undefined);
-          list.setFilter('cell', undefined);
-          list.setSearchInput('');
-        }}
+        onReset={list.resetFilters}
       >
         <SearchField
           id="movements-search"

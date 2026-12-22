@@ -67,7 +67,7 @@ export function EmployeeListPage() {
         только администратору.
       </p>
 
-      <FilterBar onReset={() => list.setSearchInput('')}>
+      <FilterBar onReset={list.resetFilters}>
         <SearchField
           id="employees-search"
           label="Поиск"
