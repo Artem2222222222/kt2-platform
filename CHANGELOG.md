@@ -3,6 +3,16 @@
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.0.2] — 2026-12-22
+
+### Исправлено
+
+- **Проверка живости nginx из 1.0.1 не проходила.** Команда обращалась к
+  `https://localhost/healthz/`, а в alpine-образе `localhost` разрешается и в
+  IPv6 (`::1`), где nginx не слушает: проверка получала «connection refused»,
+  и контейнер помечался `unhealthy`, хотя сайт отвечал. Адрес заменён на
+  `https://127.0.0.1/healthz/`, проверено состояние `nginx Up (healthy)`.
+
 ## [1.0.1] — 2026-12-22
 
 ### Исправлено
