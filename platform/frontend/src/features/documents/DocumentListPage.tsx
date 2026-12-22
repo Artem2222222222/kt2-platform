@@ -161,12 +161,7 @@ export function DocumentListPage() {
       </div>
 
       <FilterBar
-        onReset={() => {
-          list.setFilter('doc_type', undefined);
-          list.setFilter('status', undefined);
-          list.setFilter('has_attachment', undefined);
-          list.setSearchInput('');
-        }}
+        onReset={list.resetFilters}
       >
         <SearchField
           id="documents-search"

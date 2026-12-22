@@ -79,6 +79,9 @@ services:
     environment:
       # Vite проксирует /api в Django по имени сервиса docker-сети.
       VITE_API_PROXY_TARGET: http://web:8000
+      # Исходники приходят через монтирование Windows: без опроса Vite
+      # не замечает правки и отдаёт старый код.
+      VITE_USE_POLLING: "1"
     depends_on:
       - web
 
