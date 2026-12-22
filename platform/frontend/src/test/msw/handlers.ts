@@ -10,6 +10,7 @@ import { HttpResponse, http } from 'msw';
 import {
   API_ORIGIN,
   adminUser,
+  auditRecord,
   cell,
   draftDocument,
   inventory,
@@ -39,6 +40,7 @@ export const urls = {
   inventories: `${API_ORIGIN}/api/inventories/`,
   employees: `${API_ORIGIN}/api/employees/`,
   departments: `${API_ORIGIN}/api/departments/`,
+  audit: `${API_ORIGIN}/api/audit/`,
 };
 
 /** Кто «вошёл» в текущем тесте: обработчики подменяют это значение. */
@@ -164,4 +166,7 @@ export const handlers = [
   ),
 
   http.get(urls.departments, () => HttpResponse.json(paginated([]))),
+
+  // Журнал аудита: только чтение и только администратору.
+  http.get(urls.audit, () => HttpResponse.json(paginated([auditRecord]))),
 ];

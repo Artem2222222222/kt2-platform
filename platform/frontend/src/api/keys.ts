@@ -53,4 +53,9 @@ export const queryKeys = {
     list: (query: object) => ['employees', 'list', query] as const,
     departments: (query: object) => ['departments', 'list', query] as const,
   },
+
+  audit: {
+    root: ['audit'] as const,
+    list: (query: object) => ['audit', 'list', query] as const,
+  },
 } as const;

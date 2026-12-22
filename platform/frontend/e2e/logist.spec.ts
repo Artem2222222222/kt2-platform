@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { login } from './helpers';
+import { ensureStock, login } from './helpers';
 
 /**
  * Сценарий второй роли — логиста (Ф10).
@@ -26,7 +26,10 @@ test.describe('логист', () => {
     await expect(page.getByRole('button', { name: 'Провести' })).toHaveCount(0);
   });
 
-  test('подбирает ячейки под расход по возрастанию остатка', async ({ page }) => {
+  test('подбирает ячейки под расход по возрастанию остатка', async ({ page, request }) => {
+    // Сначала гарантируем остаток: иначе подбор вернёт отказ вместо плана.
+    await ensureStock(request, 'storekeeper');
+
     await login(page, 'logist');
     await page.goto('/logist/pick-cells');
 

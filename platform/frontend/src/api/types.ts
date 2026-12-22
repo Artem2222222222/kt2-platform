@@ -17,6 +17,14 @@ export type WarehouseCellDto = Schemas['WarehouseCell'];
 export type WarehouseCellInput = Schemas['WarehouseCellRequest'];
 export type StockItemDto = Schemas['StockItem'];
 export type StockMovementDto = Schemas['StockMovement'];
+export type AuditRecordDto = Schemas['AuditRecord'];
+/**
+ * Изменения записи аудита: `{"Название поля": [было, стало]}`.
+ *
+ * В схеме это `unknown`: содержимое зависит от модели, поэтому точный тип
+ * задаётся здесь — иначе на экране аудита пришлось бы работать с `any`.
+ */
+export type AuditChanges = Record<string, [string | null, string | null]>;
 export type DocumentDto = Schemas['Document'];
 export type DocumentLineDto = Schemas['DocumentLine'];
 export type DocumentStatusLogDto = Schemas['DocumentStatusLog'];

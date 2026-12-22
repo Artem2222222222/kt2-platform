@@ -127,6 +127,15 @@ const employeeListRoute: RouteObject = {
   },
 };
 
+/** Журнал действий (расширение Р9): только в разделе администратора. */
+const auditListRoute: RouteObject = {
+  path: 'audit',
+  lazy: async () => {
+    const module = await import('./features/audit/AuditListPage');
+    return { Component: module.AuditListPage, loader: module.auditListLoader };
+  },
+};
+
 /** Разделы кладовщика: документы, инвентаризация, остатки и справочники. */
 export const storekeeperRoutes: RouteObject[] = [
   dashboardRoute,
@@ -158,6 +167,7 @@ export const adminRoutes: RouteObject[] = [
   pickCellsRoute,
   movementListRoute,
   employeeListRoute,
+  auditListRoute,
 ];
 
 export const routes: RouteObject[] = [
