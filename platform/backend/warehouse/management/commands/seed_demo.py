@@ -134,16 +134,56 @@ class Command(BaseCommand):
                 number="IN-DEMO-0001",
                 comment="Первичное наполнение склада",
                 lines=[
-                    {"product": products["SKU-1001"], "cell": cells["A-01-01"], "quantity": Decimal("30")},
-                    {"product": products["SKU-1001"], "cell": cells["B-02-02"], "quantity": Decimal("10")},
-                    {"product": products["SKU-1002"], "cell": cells["A-01-02"], "quantity": Decimal("12")},
-                    {"product": products["SKU-1003"], "cell": cells["B-02-01"], "quantity": Decimal("20")},
-                    {"product": products["SKU-1003"], "cell": cells["A-01-02"], "quantity": Decimal("5")},
-                    {"product": products["SKU-1004"], "cell": cells["B-02-02"], "quantity": Decimal("30")},
-                    {"product": products["SKU-1005"], "cell": cells["A-01-03"], "quantity": Decimal("60")},
-                    {"product": products["SKU-1006"], "cell": cells["B-02-03"], "quantity": Decimal("8")},
-                    {"product": products["SKU-1007"], "cell": cells["C-03-03"], "quantity": Decimal("6")},
-                    {"product": products["SKU-1008"], "cell": cells["A-01-04"], "quantity": Decimal("18")},
+                    {
+                        "product": products["SKU-1001"],
+                        "cell": cells["A-01-01"],
+                        "quantity": Decimal("30"),
+                    },
+                    {
+                        "product": products["SKU-1001"],
+                        "cell": cells["B-02-02"],
+                        "quantity": Decimal("10"),
+                    },
+                    {
+                        "product": products["SKU-1002"],
+                        "cell": cells["A-01-02"],
+                        "quantity": Decimal("12"),
+                    },
+                    {
+                        "product": products["SKU-1003"],
+                        "cell": cells["B-02-01"],
+                        "quantity": Decimal("20"),
+                    },
+                    {
+                        "product": products["SKU-1003"],
+                        "cell": cells["A-01-02"],
+                        "quantity": Decimal("5"),
+                    },
+                    {
+                        "product": products["SKU-1004"],
+                        "cell": cells["B-02-02"],
+                        "quantity": Decimal("30"),
+                    },
+                    {
+                        "product": products["SKU-1005"],
+                        "cell": cells["A-01-03"],
+                        "quantity": Decimal("60"),
+                    },
+                    {
+                        "product": products["SKU-1006"],
+                        "cell": cells["B-02-03"],
+                        "quantity": Decimal("8"),
+                    },
+                    {
+                        "product": products["SKU-1007"],
+                        "cell": cells["C-03-03"],
+                        "quantity": Decimal("6"),
+                    },
+                    {
+                        "product": products["SKU-1008"],
+                        "cell": cells["A-01-04"],
+                        "quantity": Decimal("18"),
+                    },
                 ],
             )
             services.post_document(document, user=storekeeper, comment="Принято на склад")
@@ -156,8 +196,16 @@ class Command(BaseCommand):
                 number="IN-DEMO-0002",
                 comment="Ожидается поставка от «Офис-Трейд»",
                 lines=[
-                    {"product": products["SKU-1001"], "cell": cells["A-01-01"], "quantity": Decimal("20")},
-                    {"product": products["SKU-1003"], "cell": cells["B-02-01"], "quantity": Decimal("10")},
+                    {
+                        "product": products["SKU-1001"],
+                        "cell": cells["A-01-01"],
+                        "quantity": Decimal("20"),
+                    },
+                    {
+                        "product": products["SKU-1003"],
+                        "cell": cells["B-02-01"],
+                        "quantity": Decimal("10"),
+                    },
                 ],
             )
 

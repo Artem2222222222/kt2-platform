@@ -49,25 +49,17 @@ class SeedDemoTests(TestCase):
 
         # Приход: проведённый и черновик.
         self.assertTrue(
-            Document.objects.filter(
-                number="IN-DEMO-0001", status=DocumentStatus.POSTED
-            ).exists()
+            Document.objects.filter(number="IN-DEMO-0001", status=DocumentStatus.POSTED).exists()
         )
         self.assertTrue(
-            Document.objects.filter(
-                number="IN-DEMO-0002", status=DocumentStatus.DRAFT
-            ).exists()
+            Document.objects.filter(number="IN-DEMO-0002", status=DocumentStatus.DRAFT).exists()
         )
         # Расход: проведённый, черновик и отменённый.
         self.assertTrue(
-            Document.objects.filter(
-                number="OUT-DEMO-0001", status=DocumentStatus.POSTED
-            ).exists()
+            Document.objects.filter(number="OUT-DEMO-0001", status=DocumentStatus.POSTED).exists()
         )
         self.assertTrue(
-            Document.objects.filter(
-                number="OUT-DEMO-0002", status=DocumentStatus.DRAFT
-            ).exists()
+            Document.objects.filter(number="OUT-DEMO-0002", status=DocumentStatus.DRAFT).exists()
         )
         self.assertTrue(
             Document.objects.filter(

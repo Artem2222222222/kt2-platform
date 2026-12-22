@@ -321,8 +321,7 @@ def _post_income(document: Document, lines: list[DocumentLine], user) -> None:
     missing = [line.product.sku for line in lines if line.cell_id is None]
     if missing:
         raise WarehouseError(
-            "В строках прихода должна быть указана ячейка. Нет ячейки у: "
-            + ", ".join(missing)
+            "В строках прихода должна быть указана ячейка. Нет ячейки у: " + ", ".join(missing)
         )
 
     cell_ids = {line.cell_id for line in lines}

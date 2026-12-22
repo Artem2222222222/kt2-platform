@@ -11,10 +11,10 @@ from warehouse.enums import DocumentStatus
 from warehouse.errors import WarehouseError
 from warehouse.models import Document
 from warehouse.workflow import (
-    ROLES,
     ROLE_ADMIN,
     ROLE_LOGIST,
     ROLE_STOREKEEPER,
+    ROLES,
     allowed_transitions,
     can_transition,
     check_transition,

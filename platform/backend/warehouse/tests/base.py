@@ -11,7 +11,7 @@ from django.contrib.auth.models import Group
 from rest_framework.test import APIClient
 
 from warehouse.models import Product, StockItem, WarehouseCell
-from warehouse.workflow import ROLES, ROLE_ADMIN, ROLE_LOGIST, ROLE_STOREKEEPER
+from warehouse.workflow import ROLE_ADMIN, ROLE_LOGIST, ROLE_STOREKEEPER, ROLES
 
 User = get_user_model()
 
@@ -23,9 +23,7 @@ class WarehouseTestCase:
 
     @classmethod
     def setUpTestData(cls):
-        cls.groups = {
-            name: Group.objects.get_or_create(name=name)[0] for name in ROLES
-        }
+        cls.groups = {name: Group.objects.get_or_create(name=name)[0] for name in ROLES}
         cls.storekeeper = cls.make_user("storekeeper", ROLE_STOREKEEPER)
         cls.logist = cls.make_user("logist", ROLE_LOGIST)
         cls.admin = cls.make_user("admin", ROLE_ADMIN)

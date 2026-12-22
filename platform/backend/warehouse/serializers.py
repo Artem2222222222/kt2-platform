@@ -25,8 +25,8 @@ from .models import (
     StockMovement,
     WarehouseCell,
 )
-from .workflow import user_roles
 from .validators import validate_attachment_extension, validate_attachment_size
+from .workflow import user_roles
 
 User = get_user_model()
 
@@ -157,9 +157,7 @@ class DocumentLineWriteSerializer(serializers.Serializer):
     cell = serializers.PrimaryKeyRelatedField(
         queryset=WarehouseCell.objects.all(), required=False, allow_null=True
     )
-    quantity = serializers.DecimalField(
-        max_digits=12, decimal_places=3, min_value=MIN_QUANTITY
-    )
+    quantity = serializers.DecimalField(max_digits=12, decimal_places=3, min_value=MIN_QUANTITY)
 
 
 class DocumentStatusLogSerializer(serializers.ModelSerializer):
@@ -168,9 +166,7 @@ class DocumentStatusLogSerializer(serializers.ModelSerializer):
     changed_by_username = serializers.CharField(
         source="changed_by.username", read_only=True, default=None
     )
-    from_status_display = serializers.CharField(
-        source="get_from_status_display", read_only=True
-    )
+    from_status_display = serializers.CharField(source="get_from_status_display", read_only=True)
     to_status_display = serializers.CharField(source="get_to_status_display", read_only=True)
 
     class Meta:
