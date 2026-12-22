@@ -295,6 +295,10 @@ docker compose --profile frontend up -d    # Vite с горячей переза
 в Django. Прокси идёт с `changeOrigin: false` — Django проверяет `Host` по
 `ALLOWED_HOSTS`, и с подменой хоста он отвечал 400.
 
+Разделы ролей: `/storekeeper`, `/logist`, `/administrator`. Адрес
+`/administrator` выбран не случайно: `/admin/` занят Django-admin (его проксирует
+nginx на стенде), поэтому раздел администратора платформы живёт отдельно.
+
 ### Три роли в интерфейсе
 
 | Роль | Что делает в SPA |
@@ -458,7 +462,7 @@ cd platform
 docker compose -f docker-compose.prod.yml --env-file .env.prod --profile frontend up -d --build
 docker compose -f docker-compose.prod.yml --env-file .env.prod ps -a
 
-curl -k https://localhost:8443/healthz/                    # {"status": "ok", "version": "0.2.0"}
+curl -k https://localhost:8443/healthz/                    # {"status": "ok", "version": "0.3.0"}
 curl -k -o /dev/null -w "%{http_code}\n" https://localhost:8443/storekeeper/documents
 ```
 
