@@ -113,6 +113,19 @@ class DocumentsExportTests(ExportTestCase):
         numbers = [sheet.cell(row=index, column=1).value for index in range(2, sheet.max_row + 1)]
         self.assertIn("EXP-OWN-1", numbers)
 
+    def test_xlsx_keeps_quantity_as_number(self):
+        # По количеству в Excel считают формулы, поэтому в файл идёт число,
+        # а не строка (в CSV остаётся текст: формат всё равно текстовый).
+        response = self.api(self.storekeeper).get(DOCUMENTS_EXPORT, {"export": "xlsx"})
+
+        sheet = load_workbook(BytesIO(response.content)).active
+        header = [cell.value for cell in sheet[1]]
+        quantity_column = header.index("Всего, количество") + 1
+        value = sheet.cell(row=2, column=quantity_column).value
+
+        self.assertIsInstance(value, float)
+        self.assertEqual(value, 7.0)
+
     def test_export_requires_role(self):
         self.assertEqual(APIClient().get(DOCUMENTS_EXPORT).status_code, 401)
         self.assertEqual(self.api(self.outsider).get(DOCUMENTS_EXPORT).status_code, 403)

@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import csv
+from decimal import Decimal
 from io import BytesIO, StringIO
 
 from django.http import HttpResponse
@@ -36,7 +37,8 @@ def csv_response(*, stem: str, header: list[str], rows: list[list]) -> HttpRespo
     buffer = StringIO()
     writer = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
     writer.writerow(header)
-    writer.writerows(rows)
+    # CSV — текстовый формат: числа уходят строками, Excel разберёт их сам.
+    writer.writerows([[_csv_cell(value) for value in row] for row in rows])
 
     response = HttpResponse(
         "\ufeff" + buffer.getvalue(),
@@ -50,7 +52,12 @@ def _fill_sheet(sheet: Worksheet, header: list[str], rows: list[list]) -> None:
     """Заголовок, строки, ширины колонок и «закреплённая» шапка."""
     sheet.append(header)
     for row in rows:
-        sheet.append(row)
+        sheet.append([_xlsx_cell(value) for value in row])
+    # Числа остаются числами: по количеству в Excel считают формулы.
+    for row in sheet.iter_rows(min_row=2):
+        for cell in row:
+            if isinstance(cell.value, float):
+                cell.number_format = "#,##0.###"
     for index, title in enumerate(header, start=1):
         longest = max(
             [len(str(title))] + [len(str(row[index - 1])) for row in rows if len(row) >= index]
@@ -115,7 +122,9 @@ def document_rows(documents) -> tuple[list[str], list[list]]:
             document.lines.count(),
             # В списке количество уже посчитано аннотацией: без неё выгрузка
             # сделала бы отдельный запрос на каждую строку.
-            str(document.lines_total if getattr(document, "lines_total", None) is not None else document.total_quantity()),
+            document.lines_total
+            if getattr(document, "lines_total", None) is not None
+            else document.total_quantity(),
             _moment(document.created_at),
             _moment(document.posted_at),
             _moment(document.cancelled_at),
@@ -136,7 +145,7 @@ def stock_rows(items) -> tuple[list[str], list[list]]:
             item.product.get_unit_display(),
             item.cell.code,
             item.cell.zone,
-            str(item.quantity),
+            item.quantity,
             _moment(item.updated_at),
         ]
         for item in items
@@ -164,7 +173,7 @@ def movement_rows(movements) -> tuple[list[str], list[list]]:
             movement.product.sku,
             movement.product.name,
             movement.get_kind_display(),
-            str(movement.quantity),
+            movement.quantity,
             movement.cell_from.code if movement.cell_from else "",
             movement.cell_to.code if movement.cell_to else "",
             movement.document.number if movement.document else "",
@@ -181,6 +190,18 @@ def _moment(value) -> str:
     if value is None:
         return ""
     return timezone.localtime(value).strftime("%d.%m.%Y %H:%M")
+
+
+def _csv_cell(value) -> str:
+    """Значение для CSV: пустое — пустая строка, остальное — как есть текстом."""
+    return "" if value is None else str(value)
+
+
+def _xlsx_cell(value):
+    """Значение для Excel: Decimal превращается в число, чтобы считались формулы."""
+    if isinstance(value, Decimal):
+        return float(value)
+    return value
 
 
 # --------------------------------------------------------------------------- #
