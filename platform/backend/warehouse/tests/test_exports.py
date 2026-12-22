@@ -123,8 +123,10 @@ class DocumentsExportTests(ExportTestCase):
         quantity_column = header.index("Всего, количество") + 1
         value = sheet.cell(row=2, column=quantity_column).value
 
-        self.assertIsInstance(value, float)
-        self.assertEqual(value, 7.0)
+        # openpyxl может вернуть int, если дробной части нет: важен сам факт,
+        # что в файле число, а не строка.
+        self.assertNotIsInstance(value, str)
+        self.assertEqual(float(value), 7.0)
 
     def test_export_requires_role(self):
         self.assertEqual(APIClient().get(DOCUMENTS_EXPORT).status_code, 401)
