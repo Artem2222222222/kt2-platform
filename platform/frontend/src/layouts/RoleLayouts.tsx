@@ -12,7 +12,14 @@ import { RolePathProvider } from '../auth/session';
 
 export const STOREKEEPER_BASE = '/storekeeper';
 export const LOGIST_BASE = '/logist';
-export const ADMIN_BASE = '/admin';
+/**
+ * Раздел администратора живёт на `/administrator`, а не на `/admin`.
+ *
+ * `/admin/` на стенде проксируется nginx в Django-admin, поэтому SPA-раздел по
+ * этому адресу был недостижим: браузер открывал форму входа админки вместо
+ * интерфейса платформы. Обнаружено e2e-сценарием, запущенным по стенду.
+ */
+export const ADMIN_BASE = '/administrator';
 
 function nav(base: string, items: [string, string][]): NavItem[] {
   return items.map(([path, label], index) => ({

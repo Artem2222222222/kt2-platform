@@ -3,7 +3,7 @@
  *
  * `SessionContext` заполняет корневой каркас из данных загрузчика, поэтому
  * странице не нужно снова спрашивать `/api/auth/me/`. `RolePathContext` хранит
- * префикс раздела (`/storekeeper`, `/logist`, `/admin`): одни и те же страницы
+ * префикс раздела (`/storekeeper`, `/logist`, `/administrator`): одни и те же страницы
  * работают во всех трёх разделах, а ссылки внутри них строятся от префикса.
  */
 import { createContext, useContext, type ReactNode } from 'react';
@@ -28,7 +28,7 @@ export function useSessionUser(): UserDto {
   return user;
 }
 
-/** Префикс текущего раздела: `/storekeeper`, `/logist` или `/admin`. */
+/** Префикс текущего раздела: `/storekeeper`, `/logist` или `/administrator`. */
 export function useRolePath(): string {
   return useContext(RolePathContext);
 }

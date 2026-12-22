@@ -21,7 +21,7 @@ test.describe('доступ', () => {
   test('кладовщику закрыт раздел администратора', async ({ page }) => {
     await login(page, 'storekeeper');
 
-    await page.goto('/admin/employees');
+    await page.goto('/administrator/employees');
 
     await expect(page.getByRole('heading', { name: 'Нет доступа' })).toBeVisible();
     await expect(page).toHaveURL(/\/forbidden$/);

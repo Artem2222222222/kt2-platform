@@ -48,3 +48,5 @@ platform/frontend/playwright-report/
 platform/frontend/coverage/
 platform/frontend/dist/
 platform/frontend/node_modules/
+# Приватный ключ самоподписанного сертификата стенда: не коммитим.
+platform/nginx/certs/

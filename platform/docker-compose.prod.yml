@@ -100,7 +100,9 @@ services:
     restart: "no"
     volumes:
       - frontend_data:/app/dist
-    command: ["sh", "-c", "cp -r /app/dist/. /app/frontend/"]
+    # Сборка лежит в образе в /opt/dist: точка монтирования тома перекрыла бы
+    # содержимое /app/dist, поэтому копируем из образа в том.
+    command: ["sh", "-c", "cp -r /opt/dist/. /app/dist/"]
 
   mailpit:
     image: axllent/mailpit
