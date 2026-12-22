@@ -74,6 +74,22 @@ services:
   nginx:
     image: nginx:1.29-alpine
     restart: unless-stopped
+    healthcheck:
+      # У nginx нет своего healthcheck, а «Up» ничего не значит: процесс может
+      # жить, но не отдавать ответы. Проверяем боевой адрес через HTTPS —
+      # wget есть в alpine, curl в этом образе нет.
+      test:
+        - CMD
+        - wget
+        - --no-check-certificate
+        - -q
+        - -O
+        - /dev/null
+        - https://localhost/healthz/
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     ports:
       - "${NGINX_HTTP_PORT:-8080}:80"
       - "${NGINX_HTTPS_PORT:-8443}:443"
