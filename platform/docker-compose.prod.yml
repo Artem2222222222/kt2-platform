@@ -78,6 +78,10 @@ services:
       # У nginx нет своего healthcheck, а «Up» ничего не значит: процесс может
       # жить, но не отдавать ответы. Проверяем боевой адрес через HTTPS —
       # wget есть в alpine, curl в этом образе нет.
+      #
+      # Адрес именно 127.0.0.1, а не localhost: в alpine `localhost` разрешается
+      # и в IPv6 (`::1`), где nginx не слушает, и проверка падала с «connection
+      # refused», хотя сайт работал.
       test:
         - CMD
         - wget
@@ -85,7 +89,7 @@ services:
         - -q
         - -O
         - /dev/null
-        - https://localhost/healthz/
+        - https://127.0.0.1/healthz/
       interval: 30s
       timeout: 5s
       retries: 3
