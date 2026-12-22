@@ -15,7 +15,14 @@ import { ROLE } from './api/roles';
 import { requireAuth, requireRoles } from './auth/guards';
 import { homePathForRoles } from './auth/homePath';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
-import { AdminLayout, LogistLayout, StorekeeperLayout } from './layouts/RoleLayouts';
+import {
+  ADMIN_BASE,
+  AdminLayout,
+  LOGIST_BASE,
+  LogistLayout,
+  STOREKEEPER_BASE,
+  StorekeeperLayout,
+} from './layouts/RoleLayouts';
 import { RootLayout, rootLoader } from './layouts/RootLayout';
 import { ForbiddenPage } from './pages/ForbiddenPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -184,21 +191,23 @@ export const routes: RouteObject[] = [
         },
       },
       {
-        path: 'storekeeper',
+        // Префиксы берём из констант: адрес раздела не должен быть «зашит» дважды,
+        // иначе переименование раздела администратора обходит одну из записей.
+        path: STOREKEEPER_BASE.slice(1),
         loader: ({ request }) => requireRoles(request, [ROLE.storekeeper, ROLE.admin]),
         Component: StorekeeperLayout,
         ErrorBoundary: RouteErrorBoundary,
         children: storekeeperRoutes,
       },
       {
-        path: 'logist',
+        path: LOGIST_BASE.slice(1),
         loader: ({ request }) => requireRoles(request, [ROLE.logist, ROLE.admin]),
         Component: LogistLayout,
         ErrorBoundary: RouteErrorBoundary,
         children: logistRoutes,
       },
       {
-        path: 'admin',
+        path: ADMIN_BASE.slice(1),
         loader: ({ request }) => requireRoles(request, [ROLE.admin]),
         Component: AdminLayout,
         ErrorBoundary: RouteErrorBoundary,
