@@ -279,8 +279,9 @@ docker compose exec web python manage.py setup_groups
 docker compose exec web python manage.py seed_demo
 ```
 
-Проверка: <http://localhost:8001/healthz/> → `{"status": "ok", "version": "0.1.1"}`,
-Swagger UI — <http://localhost:8001/api/docs/>, почтовая ловушка —
+Проверка: <http://localhost:8001/healthz/> → `{"status": "ok", "version": "0.1.2"}`
+(версия берётся из `platform/backend/config/__init__.py` и совпадает с последним
+тегом), Swagger UI — <http://localhost:8001/api/docs/>, почтовая ловушка —
 <http://localhost:8027>.
 
 Фронтенд подключается профилем (когда каталог `frontend/` уже есть):
