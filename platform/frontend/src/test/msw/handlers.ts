@@ -41,6 +41,7 @@ export const urls = {
   employees: `${API_ORIGIN}/api/employees/`,
   departments: `${API_ORIGIN}/api/departments/`,
   audit: `${API_ORIGIN}/api/audit/`,
+  documentsExport: `${API_ORIGIN}/api/documents/export/`,
 };
 
 /** Кто «вошёл» в текущем тесте: обработчики подменяют это значение. */
@@ -169,4 +170,14 @@ export const handlers = [
 
   // Журнал аудита: только чтение и только администратору.
   http.get(urls.audit, () => HttpResponse.json(paginated([auditRecord]))),
+
+  // Выгрузка документов: сервер отдаёт готовый файл с именем в заголовке.
+  http.get(urls.documentsExport, () =>
+    new HttpResponse('Номер;Тип;Статус\r\nIN-DEMO-0009;Приход;Проведён\r\n', {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="documents-2026-12-22.csv"',
+      },
+    }),
+  ),
 ];
