@@ -13,6 +13,7 @@ import { queryKeys } from '../../api/keys';
 import { queryClient } from '../../api/queryClient';
 import type { MovementKind, StockMovementDto } from '../../api/types';
 import { DataTable, type Column } from '../../components/DataTable';
+import { ExportButtons } from '../../components/ExportButtons';
 import { FilterBar, FilterSelect, SearchField } from '../../components/FilterBar';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ListState';
 import { Pagination } from '../../components/Pagination';
@@ -118,6 +119,8 @@ export function MovementListPage() {
         История неизменяема: через API она доступна только на чтение. Каждая запись — след
         проведённого прихода, расхода, отмены или инвентаризации.
       </p>
+
+      <ExportButtons path="/api/movements/export/" query={query} fallbackName="movements.csv" />
 
       <FilterBar
         onReset={list.resetFilters}

@@ -211,6 +211,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/stock/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Выгрузить список в файл
+         * @description Отдаёт файл с текущим отбором: CSV или XLSX.
+         */
+        get: operations["stock_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/stock/{id}/": {
         parameters: {
             query?: never;
@@ -257,6 +277,26 @@ export interface paths {
          *     Метода DELETE нет: документ не удаляют, а отменяют.
          */
         post: operations["documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Выгрузить список в файл
+         * @description Отдаёт файл с текущим отбором: CSV или XLSX.
+         */
+        get: operations["documents_export_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -360,6 +400,26 @@ export interface paths {
          * @description Провести: приход увеличивает остатки, расход списывает с подбором ячеек.
          */
         post: operations["documents_post_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{id}/print/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Печатная форма документа
+         * @description Сервер отдаёт готовую HTML-страницу с позициями, историей статусов и местом для подписей; браузер печатает её в PDF.
+         */
+        get: operations["documents_print_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -505,6 +565,26 @@ export interface paths {
          *     смотрят все роли — иначе кладовщик не увидит, кто израсходовал его товар.
          */
         get: operations["movements_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/movements/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Выгрузить список в файл
+         * @description Отдаёт файл с текущим отбором: CSV или XLSX.
+         */
+        get: operations["movements_export_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1869,6 +1949,28 @@ export interface operations {
             };
         };
     };
+    stock_export_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Формат файла: csv (по умолчанию) или xlsx */
+                export?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
     stock_retrieve: {
         parameters: {
             query?: never;
@@ -1957,6 +2059,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentWrite"];
+                };
+            };
+        };
+    };
+    documents_export_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Формат файла: csv (по умолчанию) или xlsx */
+                export?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };
@@ -2142,6 +2266,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Document"];
+                };
+            };
+        };
+    };
+    documents_print_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this документ. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };
@@ -2379,6 +2525,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedStockMovementList"];
+                };
+            };
+        };
+    };
+    movements_export_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Формат файла: csv (по умолчанию) или xlsx */
+                export?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Документ {{ document.number }}</title>
+    <style>
+      /* Печатная форма: сервер отдаёт готовую страницу, браузер печатает её
+         в PDF. Экранные кнопки в печать не попадают (@media print). */
+      * { box-sizing: border-box; }
+      body {
+        font-family: "Times New Roman", serif;
+        font-size: 12pt;
+        color: #000;
+        margin: 0;
+        padding: 24px;
+        background: #fff;
+      }
+      h1 { font-size: 16pt; margin: 0 0 4px; }
+      h2 { font-size: 13pt; margin: 18px 0 6px; }
+      .header { display: flex; justify-content: space-between; align-items: flex-start; }
+      .muted { color: #444; }
+      .meta { margin-top: 12px; border-collapse: collapse; width: 100%; }
+      .meta td { padding: 3px 6px; vertical-align: top; }
+      .meta td:first-child { width: 34%; color: #444; }
+      table.lines { width: 100%; border-collapse: collapse; margin-top: 6px; }
+      table.lines th, table.lines td { border: 1px solid #000; padding: 4px 6px; text-align: left; }
+      table.lines th { background: #f0f0f0; }
+      table.lines td.num { text-align: right; }
+      table.history { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11pt; }
+      table.history th, table.history td { border-bottom: 1px solid #999; padding: 3px 6px; text-align: left; }
+      .signatures { display: flex; gap: 48px; margin-top: 36px; }
+      .signature { flex: 1; }
+      .signature .line { border-bottom: 1px solid #000; height: 22px; }
+      .toolbar { margin-bottom: 16px; }
+      .toolbar button {
+        font: inherit;
+        padding: 6px 14px;
+        cursor: pointer;
+      }
+      @media print {
+        .toolbar { display: none; }
+        body { padding: 0; }
+        @page { margin: 18mm; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <button type="button" onclick="window.print()">Печать / сохранить в PDF</button>
+    </div>
+
+    <div class="header">
+      <div>
+        <h1>Складская платформа</h1>
+        <div class="muted">Документ {{ document.get_doc_type_display|lower }} №{{ document.number }}</div>
+      </div>
+      <div class="muted">Статус: {{ document.get_status_display|lower }}<br />Печать: {{ printed_at|date:"d.m.Y H:i" }}</div>
+    </div>
+
+    <table class="meta">
+      <tr>
+        <td>Автор</td>
+        <td>{{ document.author.get_full_name|default:document.author.username }}</td>
+      </tr>
+      <tr>
+        <td>Создан</td>
+        <td>{{ document.created_at|date:"d.m.Y H:i" }}</td>
+      </tr>
+      {% if document.posted_at %}
+        <tr>
+          <td>Проведён</td>
+          <td>{{ document.posted_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+      {% endif %}
+      {% if document.cancelled_at %}
+        <tr>
+          <td>Отменён</td>
+          <td>{{ document.cancelled_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+      {% endif %}
+      {% if document.comment %}
+        <tr>
+          <td>Комментарий</td>
+          <td>{{ document.comment }}</td>
+        </tr>
+      {% endif %}
+    </table>
+
+    <h2>Позиции документа</h2>
+    <table class="lines">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Артикул</th>
+          <th>Товар</th>
+          <th>Ячейка</th>
+          <th>Направление</th>
+          <th>Количество</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in lines %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ line.product.sku }}</td>
+            <td>{{ line.product.name }}</td>
+            <td>{{ line.cell.code|default:"подберётся при проведении" }}</td>
+            <td>{{ line.get_direction_display }}</td>
+            <td class="num">{{ line.quantity }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6">В документе нет позиций</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="5">Итого</th>
+          <th class="num">{{ document.total_quantity }}</th>
+        </tr>
+      </tfoot>
+    </table>
+
+    {% if history %}
+      <h2>История статусов</h2>
+      <table class="history">
+        <thead>
+          <tr>
+            <th>Когда</th>
+            <th>Было</th>
+            <th>Стало</th>
+            <th>Кто</th>
+            <th>Комментарий</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in history %}
+            <tr>
+              <td>{{ record.created_at|date:"d.m.Y H:i" }}</td>
+              <td>{{ record.from_status|default:"—" }}</td>
+              <td>{{ record.to_status }}</td>
+              <td>{{ record.changed_by.username|default:"система" }}</td>
+              <td>{{ record.comment }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+
+    <div class="signatures">
+      <div class="signature">
+        <div class="line"></div>
+        <div class="muted">Сдал (кладовщик)</div>
+      </div>
+      <div class="signature">
+        <div class="line"></div>
+        <div class="muted">Принял (логист)</div>
+      </div>
+    </div>
+  </body>
+</html>

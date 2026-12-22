@@ -13,6 +13,7 @@ import { queryKeys } from '../../api/keys';
 import { queryClient } from '../../api/queryClient';
 import type { StockItemDto } from '../../api/types';
 import { DataTable, type Column } from '../../components/DataTable';
+import { ExportButtons } from '../../components/ExportButtons';
 import { FilterBar, FilterSelect, SearchField } from '../../components/FilterBar';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ListState';
 import { Pagination } from '../../components/Pagination';
@@ -92,6 +93,9 @@ export function StockListPage() {
         Меняются только проведением документов и завершением инвентаризации — вручную остаток
         не поправить.
       </p>
+
+      {/* Выгрузка уважает текущий отбор: тот же запрос, что ушёл в список. */}
+      <ExportButtons path="/api/stock/export/" query={query} fallbackName="stock.csv" />
 
       <FilterBar
         onReset={list.resetFilters}

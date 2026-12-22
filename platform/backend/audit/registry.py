@@ -64,7 +64,9 @@ def watched_fields(model: type[models.Model]) -> list[str]:
 
 def field_labels(model: type[models.Model]) -> dict[str, str]:
     """Человекочитаемые названия полей: в журнале нужны они, а не `doc_type`."""
-    return {meta_field.name: str(meta_field.verbose_name) for meta_field in model._meta.concrete_fields}
+    return {
+        meta_field.name: str(meta_field.verbose_name) for meta_field in model._meta.concrete_fields
+    }
 
 
 def render(value) -> str | None:

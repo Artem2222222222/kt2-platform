@@ -17,6 +17,7 @@ import { ROLE, hasAnyRole } from '../../api/roles';
 import type { DocumentDto, DocumentStatus, DocumentType } from '../../api/types';
 import { useRoleLink, useSessionUser } from '../../auth/session';
 import { DataTable, type Column } from '../../components/DataTable';
+import { ExportButtons } from '../../components/ExportButtons';
 import { FilterBar, FilterSelect, SearchField } from '../../components/FilterBar';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ListState';
 import { Pagination } from '../../components/Pagination';
@@ -158,6 +159,7 @@ export function DocumentListPage() {
             Новый документ
           </Link>
         ) : null}
+        <ExportButtons path="/api/documents/export/" query={query} fallbackName="documents.csv" />
       </div>
 
       <FilterBar

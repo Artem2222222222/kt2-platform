@@ -18,7 +18,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.db.models import Prefetch, Sum
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.utils import OpenApiParameter, OpenApiTypes, extend_schema, extend_schema_view
 from rest_framework import filters as drf_filters
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
@@ -27,7 +27,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import services
+from . import exports, services
 from .errors import WarehouseError
 from .filters import (
     DocumentFilter,
@@ -101,6 +101,48 @@ class WarehouseViewSet(viewsets.GenericViewSet):
     ]
 
 
+class ExportMixin:
+    """Выгрузка списка в CSV или XLSX (расширение Р4).
+
+    Файл собирается из того же набора, что и страница списка
+    (`filter_queryset(self.get_queryset())`), поэтому права, фильтры, поиск и
+    сортировка в выгрузке совпадают с тем, что человек видит на экране.
+
+    Параметр называется `export`, а не `format`: имя `format` занято DRF для
+    выбора рендерера, и запрос с чужим значением падал бы с 404 раньше, чем
+    доходит до представления.
+    """
+
+    export_stem = "export"
+    export_title = "Выгрузка"
+    export_builder = None  # заполняется наследником: функция «заголовок + строки»
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                name="export",
+                type=OpenApiTypes.STR,
+                enum=list(exports.EXPORT_FORMATS),
+                description="Формат файла: csv (по умолчанию) или xlsx",
+            )
+        ],
+        responses={200: OpenApiTypes.BINARY},
+        summary="Выгрузить список в файл",
+    )
+    @action(detail=False, methods=["get"], url_path="export")
+    def export(self, request):
+        """Отдаёт файл с текущим отбором: CSV или XLSX."""
+        queryset = self.filter_queryset(self.get_queryset())
+        header, rows = self.export_builder(queryset)
+        return exports.export_response(
+            export_format=request.query_params.get("export", exports.CSV),
+            stem=self.export_stem,
+            title=self.export_title,
+            header=header,
+            rows=rows,
+        )
+
+
 # --------------------------------------------------------------------------- #
 # Справочники
 # --------------------------------------------------------------------------- #
@@ -156,7 +198,7 @@ class WarehouseCellViewSet(WarehouseViewSet, viewsets.ModelViewSet):
     list=extend_schema(summary="Остатки по ячейкам"),
     retrieve=extend_schema(summary="Остаток товара в ячейке"),
 )
-class StockItemViewSet(WarehouseViewSet, viewsets.ReadOnlyModelViewSet):
+class StockItemViewSet(ExportMixin, WarehouseViewSet, viewsets.ReadOnlyModelViewSet):
     """Остатки: только чтение. Меняются исключительно проведением документов."""
 
     serializer_class = StockItemSerializer
@@ -164,6 +206,9 @@ class StockItemViewSet(WarehouseViewSet, viewsets.ReadOnlyModelViewSet):
     search_fields = ["product__sku", "product__name", "cell__code", "cell__zone"]
     ordering_fields = ["quantity", "updated_at", "product__sku", "cell__code"]
     ordering = ["product__sku", "cell__code"]
+    export_stem = "stock"
+    export_title = "Остатки"
+    export_builder = staticmethod(exports.stock_rows)
 
     def get_queryset(self):
         return StockItem.objects.select_related("product", "cell")
@@ -182,6 +227,7 @@ class StockItemViewSet(WarehouseViewSet, viewsets.ReadOnlyModelViewSet):
     partial_update=extend_schema(summary="Частично изменить черновик документа"),
 )
 class DocumentViewSet(
+    ExportMixin,
     WarehouseViewSet,
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
@@ -200,6 +246,9 @@ class DocumentViewSet(
     search_fields = ["number", "comment"]
     ordering_fields = ["created_at", "number", "status", "doc_type", "posted_at"]
     ordering = ["-created_at", "-pk"]
+    export_stem = "documents"
+    export_title = "Документы"
+    export_builder = staticmethod(exports.document_rows)
 
     def get_serializer_class(self):
         if self.action in {"create", "update", "partial_update"}:
@@ -352,6 +401,19 @@ class DocumentViewSet(
                 for item in plan
             ]
         )
+
+    @extend_schema(
+        responses={200: OpenApiTypes.BINARY},
+        summary="Печатная форма документа",
+        description=(
+            "Сервер отдаёт готовую HTML-страницу с позициями, историей статусов "
+            "и местом для подписей; браузер печатает её в PDF."
+        ),
+    )
+    @action(detail=True, methods=["get"], url_path="print")
+    def print_form(self, request, pk=None):
+        """Печатная форма карточки: чужой документ отдаёт 404, как и карточка."""
+        return exports.document_print_response(self.get_object())
 
 
 # --------------------------------------------------------------------------- #
@@ -525,7 +587,7 @@ class InventoryViewSet(
     list=extend_schema(summary="История движения товара"),
     retrieve=extend_schema(summary="Одно движение товара"),
 )
-class StockMovementViewSet(WarehouseViewSet, viewsets.ReadOnlyModelViewSet):
+class StockMovementViewSet(ExportMixin, WarehouseViewSet, viewsets.ReadOnlyModelViewSet):
     """История движения: кто, когда, что, откуда, куда и сколько.
 
     Только чтение и без объектного ограничения: история склада общая, её
@@ -537,6 +599,9 @@ class StockMovementViewSet(WarehouseViewSet, viewsets.ReadOnlyModelViewSet):
     search_fields = ["product__sku", "product__name", "comment", "document__number"]
     ordering_fields = ["created_at", "quantity", "kind"]
     ordering = ["-created_at", "-pk"]
+    export_stem = "movements"
+    export_title = "Движения"
+    export_builder = staticmethod(exports.movement_rows)
 
     def get_queryset(self):
         return StockMovement.objects.select_related(
