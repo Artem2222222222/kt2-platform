@@ -59,7 +59,7 @@ describe('защита маршрутов', () => {
   it('показывает «Нет доступа» кладовщику в разделе администратора', async () => {
     signIn();
     session.user = storekeeperUser;
-    const router = renderApp('/admin/employees');
+    const router = renderApp('/administrator/employees');
 
     expect(await screen.findByRole('heading', { name: 'Нет доступа' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/forbidden');
@@ -77,7 +77,7 @@ describe('защита маршрутов', () => {
   it('администратор попадает в любой раздел', async () => {
     signIn();
     session.user = adminUser;
-    renderApp('/admin/employees');
+    renderApp('/administrator/employees');
 
     expect(await screen.findByRole('heading', { name: 'Сотрудники' })).toBeInTheDocument();
     expect(await screen.findByText('Иван Петров')).toBeInTheDocument();
