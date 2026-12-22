@@ -1,7 +1,7 @@
-{
+﻿{
   "name": "wms-frontend",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "SPA платформы «Склад (WMS)» (КТ-2, вариант 2): React 19 + TypeScript + Vite",
   "scripts": {
