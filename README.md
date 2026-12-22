@@ -444,6 +444,31 @@ pre-commit run --all-files
 * **Р4 «Экспорт»** — выгрузка отчётов в CSV/XLSX. В бэкенде не реализовано;
   данные для выгрузки (остатки, движения, документы) API уже отдаёт.
 
+## Сборка SPA на стенде (И2)
+
+Фронтенд собирается в образе `wms-frontend` (многоэтапный
+`platform/frontend/Dockerfile`) и складывается в общий том `frontend_data`,
+откуда его как статику отдаёт nginx:
+
+```bash
+cd platform
+docker compose -f docker-compose.prod.yml --env-file .env.prod --profile frontend up -d --build
+docker compose -f docker-compose.prod.yml --env-file .env.prod ps -a
+
+curl -k https://localhost:8443/healthz/                    # {"status": "ok", "version": "0.2.0"}
+curl -k -o /dev/null -w "%{http_code}\n" https://localhost:8443/storekeeper/documents
+```
+
+Сборка лежит в образе в `/opt/dist`: точка монтирования тома перекрыла бы
+`/app/dist`, поэтому сервис `frontend` копирует файлы в том при запуске.
+Файлы сборки носят хеш в имени и кэшируются на год, а `index.html` — нет,
+поэтому после обновления версии браузер не показывает старую сборку.
+
+На этом компьютере стенд слушает **8080/8443** (80 и 443 заняты стендом проекта
+магазина). Из-за нестандартного порта перенаправление с HTTP теряет порт
+(`http://localhost:8080/...` → `https://localhost/...`); на настоящих 80/443 это
+верно, а для локальной проверки открывайте сразу `https://localhost:8443`.
+
 ## Структура бэкенда
 
 ```
