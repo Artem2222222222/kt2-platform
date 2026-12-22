@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 import { createQueryClient } from '../queryClient';
 import { useDocument, useDocumentTransition } from './useDocuments';
 import { draftDocument } from '../../test/fixtures';
-import { documentPostUrl } from '../../test/msw/handlers';
+import { documentDetailUrl, documentPostUrl } from '../../test/msw/handlers';
 import { server } from '../../test/msw/server';
 
 function wrapperFactory() {
@@ -90,6 +90,18 @@ describe('useDocumentTransition (оптимистичное обновление
 
   it('после успешного перехода кладёт в кэш ответ сервера', async () => {
     const { wrapper } = wrapperFactory();
+
+    // Мок ведёт себя как настоящий сервер: после проведения карточка меняется,
+    // поэтому повторное чтение (инвалидация после мутации) возвращает «posted»,
+    // а не исходный черновик.
+    let stored = draftDocument;
+    server.use(
+      http.get(documentDetailUrl(draftDocument.id), () => HttpResponse.json(stored)),
+      http.post(documentPostUrl(draftDocument.id), () => {
+        stored = { ...draftDocument, status: 'posted', status_display: 'Проведён' };
+        return HttpResponse.json(stored);
+      }),
+    );
 
     const { result } = renderHook(
       () => ({

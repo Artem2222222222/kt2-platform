@@ -15,7 +15,7 @@ import { storekeeperUser } from './fixtures';
 beforeAll(() => {
   // Незамоканный запрос — ошибка теста: иначе он уйдёт в сеть и вернёт ответ
   // живого стенда разработки, а тест будет падать по непонятной причине.
-  server.listen({ onUnhandledRequest: 'error' });
+  server.listen({ onUnhandledFrame: 'error' });
 });
 
 afterEach(() => {

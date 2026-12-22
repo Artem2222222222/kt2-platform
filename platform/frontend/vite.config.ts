@@ -18,9 +18,12 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': { target: apiProxyTarget, changeOrigin: true },
-      '/media': { target: apiProxyTarget, changeOrigin: true },
-      '/healthz': { target: apiProxyTarget, changeOrigin: true },
+      // changeOrigin намеренно выключен: Django проверяет заголовок Host по
+      // ALLOWED_HOSTS, и с changeOrigin=true он получал бы `web:8000` и отвечал
+      // 400 «Invalid HTTP_HOST header». С выключенным — приходит `localhost:5174`.
+      '/api': { target: apiProxyTarget, changeOrigin: false },
+      '/media': { target: apiProxyTarget, changeOrigin: false },
+      '/healthz': { target: apiProxyTarget, changeOrigin: false },
     },
   },
   build: {

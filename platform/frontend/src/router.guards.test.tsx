@@ -6,19 +6,29 @@
  * проверяется именно то, что попадёт в браузер, включая ленивую загрузку
  * разделов и предзагрузку данных в загрузчиках.
  */
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 
 import { queryClient } from './api/queryClient';
 import { saveTokens } from './api/tokens';
+import { ToastProvider } from './components/Toaster';
 import { adminUser, logistUser, storekeeperUser } from './test/fixtures';
 import { session } from './test/msw/handlers';
 import { routes } from './router';
 
 function renderApp(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
+  // Те же провайдеры, что и в main.tsx: без кэша запросов компоненты разделов
+  // падают с «No QueryClient set», и проверка защиты маршрутов теряет смысл.
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
+    </QueryClientProvider>,
+  );
   return router;
 }
 

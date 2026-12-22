@@ -46,11 +46,14 @@ describe('useStockItems', () => {
   it('показывает ошибку сервера и повторяет запрос по требованию', async () => {
     const { wrapper } = wrapperFactory();
     let calls = 0;
+    let failing = true;
 
     server.use(
       http.get(urls.stock, () => {
         calls += 1;
-        if (calls === 1) {
+        // Пока «сервер сломан», отвечаем ошибкой на все попытки: React Query
+        // повторяет запрос сам, и одиночная ошибка до теста не доходит.
+        if (failing) {
           return HttpResponse.json({ detail: 'Сервер не справился.' }, { status: 500 });
         }
         return HttpResponse.json({
@@ -64,9 +67,12 @@ describe('useStockItems', () => {
 
     const { result } = renderHook(() => useStockItems({}), { wrapper });
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
+    // Политика кэша повторяет 5xx дважды, поэтому ошибка видна не сразу.
+    await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 8000 });
     expect(result.current.error).toMatchObject({ status: 500 });
 
+    // Сервер починили: повторный запрос по кнопке должен пройти.
+    failing = false;
     await result.current.refetch();
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));

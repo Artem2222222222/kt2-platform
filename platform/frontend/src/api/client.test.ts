@@ -58,7 +58,16 @@ describe('клиент API', () => {
 
   it('если refresh больше не принимается, токены стираются', async () => {
     saveTokens({ access: expiredAccess, refresh: 'refresh-storekeeper' });
-    server.use(http.post(urls.refresh, () => HttpResponse.json({ detail: 'Токен отозван.' }, { status: 401 })));
+    server.use(
+      http.post(urls.refresh, () => HttpResponse.json({ detail: 'Токен отозван.' }, { status: 401 })),
+      // Как настоящий сервер: без заголовка авторизации данные не отдаются,
+      // поэтому запрос после неудачного обновления действительно падает.
+      http.get(urls.stock, ({ request }) =>
+        request.headers.get('Authorization')
+          ? HttpResponse.json({ count: 0, next: null, previous: null, results: [] })
+          : HttpResponse.json({ detail: 'Учетные данные не были предоставлены.' }, { status: 401 }),
+      ),
+    );
 
     await expect(listStock({})).rejects.toMatchObject({ status: 401 });
     expect(readTokens()).toBeNull();
